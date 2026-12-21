@@ -51,6 +51,24 @@
   });
   $$('.qty input').forEach(function (i) { if (i.closest('form[action="/cart/update"]')) i.addEventListener('change', function () { i.form.submit(); }); });
 
+  function syncCard(id, qty) {
+    $$('.cact[data-id="' + id + '"]').forEach(function (c) {
+      c.querySelector('form').classList.toggle('hide', qty > 0);
+      var st = c.querySelector('.cstep'); st.classList.toggle('hide', !qty); st.querySelector('span').textContent = qty;
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cs]'); if (!b) return;
+    var c = b.closest('.cact'), id = c.dataset.id, next = (+c.querySelector('.cstep span').textContent) + (+b.dataset.cs);
+    b.disabled = true;
+    fetch('/cart/update', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': csrf }, body: new URLSearchParams({ bookId: id, qty: Math.max(0, next) }) })
+      .then(function (r) { return r.json(); }).then(function (d) {
+        if (d.error) return toast(d.error, true);
+        if (next > d.qty && b.dataset.cs === '1') toast('Only ' + d.qty + ' in stock', true);
+        syncCard(id, d.qty); setCount(d.count);
+      }).catch(function () { toast('Could not update cart', true); }).then(function () { b.disabled = false; });
+  });
+
   // ajax add to cart (cards + product page)
   document.addEventListener('submit', function (e) {
     var f = e.target;
@@ -63,6 +81,7 @@
       .then(function (r) { return r.json(); }).then(function (d) {
         if (d.error) toast(d.error, true); else { toast(d.capped ? 'Added — limited stock available' : '✓ Added to cart'); }
         if (typeof d.count === 'number') setCount(d.count);
+        if (!d.error && typeof d.qty === 'number') syncCard(f.bookId.value, d.qty);
       }).catch(function () { toast('Could not add to cart — please try again', true); }).then(function () { if (btn) btn.disabled = false; });
   });
 

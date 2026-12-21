@@ -34,7 +34,10 @@ router.post('/cart/add', wrap(async (req, res) => {
   res.redirect(req.body.back || req.get('referer') || '/cart');
 }));
 router.post('/cart/update', wrap(async (req, res) => {
-  await cart.setQty(req, U.int(req.body.bookId), U.int(req.body.qty, 1));
+  const id = U.int(req.body.bookId); const book = await db('books').where({ id }).first('stock');
+  const qty = Math.max(0, Math.min(U.int(req.body.qty, 1), book ? book.stock : 0));
+  await cart.setQty(req, id, qty);
+  if (wantsJson(req)) return res.json({ ok: true, qty, count: await cart.count(req) });
   res.redirect('/cart');
 }));
 router.post('/cart/remove', wrap(async (req, res) => { await cart.setQty(req, U.int(req.body.bookId), 0); res.redirect('/cart'); }));

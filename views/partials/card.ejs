@@ -10,7 +10,11 @@
     <% if (b.rating_count > 0) { %><div class="stars"><%= '★'.repeat(Math.round(b.rating_avg)) %><%= '☆'.repeat(5 - Math.round(b.rating_avg)) %><i>(<%= b.rating_count %>)</i></div><% } %>
     <div class="price"><b><%= U.money(b.price) %></b><% if (b.mrp > b.price) { %><s><%= U.money(b.mrp) %></s><% } %></div>
     <% if (b.stock > 0) { %>
-    <form method="post" action="/cart/add" data-ajax-cart><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="bookId" value="<%= b.id %>"><button class="btn sm block" type="submit">Add to cart</button></form>
+    <% const q = inCart[b.id] || 0; %>
+    <div class="cact" data-id="<%= b.id %>">
+      <form method="post" action="/cart/add" data-ajax-cart class="<%= q ? 'hide' : '' %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="bookId" value="<%= b.id %>"><button class="btn sm block" type="submit">Add to cart</button></form>
+      <div class="cstep <%= q ? '' : 'hide' %>"><button type="button" data-cs="-1" aria-label="Remove one">−</button><span aria-live="polite"><%= q %></span><button type="button" data-cs="1" aria-label="Add one">+</button></div>
+    </div>
     <% } else { %>
     <div style="margin-top:auto;padding-top:8px"><a class="btn sm ghost block" href="/book/<%= b.slug %>#notify">🔔 Notify me</a></div>
     <% } %>

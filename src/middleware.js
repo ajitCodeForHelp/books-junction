@@ -31,7 +31,8 @@ exports.locals = async (req, res, next) => {
       if (c) res.locals.cust = c; else delete req.session.customerId;
     }
     req.cust = res.locals.cust;
-    res.locals.cartCount = req.path.startsWith('/admin') ? 0 : await cart.count(req);
+    const qm = req.path.startsWith('/admin') ? {} : await cart.qtyMap(req);
+    res.locals.inCart = qm; res.locals.cartCount = Object.values(qm).reduce((a, b) => a + b, 0);
     next();
   } catch (e) { next(e); }
 };

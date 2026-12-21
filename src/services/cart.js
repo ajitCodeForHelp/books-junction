@@ -42,7 +42,11 @@ async function add(req, bookId, qty = 1) {
   else cur = (req.session.cart || {})[bookId] || 0;
   const next = Math.min(cur + qty, book.stock, 20);
   await setQty(req, bookId, next);
-  return { ok: true, capped: cur + qty > next };
+  return { ok: true, capped: cur + qty > next, qty: next };
+}
+async function qtyMap(req) {
+  if (req.session.customerId) { const m = {}; (await db('cart_items').where({ customer_id: req.session.customerId }).select('book_id', 'qty')).forEach((r) => (m[r.book_id] = r.qty)); return m; }
+  return req.session.cart || {};
 }
 async function count(req) {
   if (req.session.customerId) { const r = await db('cart_items').where({ customer_id: req.session.customerId }).sum({ n: 'qty' }).first(); return +r.n || 0; }
@@ -59,4 +63,4 @@ async function mergeGuest(req, customerId) {
   req.session.cart = {};
 }
 const clear = async (req) => { if (req.session.customerId) await db('cart_items').where({ customer_id: req.session.customerId }).del(); else req.session.cart = {}; };
-module.exports = { lines, setQty, add, count, mergeGuest, clear };
+module.exports = { qtyMap, lines, setQty, add, count, mergeGuest, clear };
