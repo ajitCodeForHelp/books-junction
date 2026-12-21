@@ -1,0 +1,10 @@
+<div class="acc"><%- include('../partials/accnav') %>
+<div><h2 style="font-size:22px">My orders</h2>
+  <% if (!list.length) { %><div class="empty"><h3>No orders yet</h3><a class="btn" href="/">Start shopping</a></div><% } %>
+  <% list.forEach((o) => { %><div class="ord">
+    <div class="h"><div><span class="muted">ORDER</span><b><%= o.order_no %></b></div><div><span class="muted">PLACED</span><b><%= U.fmtDateTime(o.created_at) %></b></div><div><span class="muted">TOTAL</span><b><%= U.money(o.total) %></b></div><div><span class="muted">PAYMENT</span><b><%= o.payment_method %> · <%= o.payment_status %></b></div><div><span class="badge <%= {delivered:'ok',cancelled:'red',returned:'red',shipped:'blue'}[o.status] || 'warn' %>" style="text-transform:capitalize"><%= o.status %></span></div></div>
+    <div class="b"><div class="thumbrow"><% o.items.slice(0, 5).forEach((i) => { %><img src="<%= U.cover({ id: i.book_id, image: i.image }) %>" alt="<%= i.title %>" loading="lazy"><% }) %></div>
+      <div style="flex:1;min-width:160px"><%= o.items.map((i) => i.title).join(', ').slice(0, 90) %><div class="small muted"><%= o.item_count %> item<%= o.item_count > 1 ? 's' : '' %></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="/account/orders/<%= o.order_no %>">View details</a><% if (o.tracking_no) { %><a class="btn sm red" href="/account/orders/<%= o.order_no %>/track" target="_blank" rel="noopener" data-copy="<%= o.tracking_no %>">Track order</a><% } %></div></div></div><% }) %>
+  <%- include('../partials/pager', { pages, page, pageUrl: (p) => '/account/orders?page=' + p }) %>
+</div></div>

@@ -1,0 +1,19 @@
+<% const reg = mode === 'register' || query.tab === 'register'; %>
+<div class="auth card">
+  <div class="tabs"><a href="/login" class="<%= !reg ? 'on' : '' %>">Login</a><a href="/login?tab=register" class="<%= reg ? 'on' : '' %>">Sign up</a></div>
+  <% if (!reg) { %>
+  <form method="post" action="/login"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field"><label for="e">E-mail</label><input id="e" type="email" name="email" value="<%= form.email || '' %>" required autocomplete="email"></div>
+    <div class="field"><label for="p">Password</label><input id="p" type="password" name="password" required autocomplete="current-password"></div>
+    <button class="btn block" type="submit">Login</button></form>
+  <p class="center small muted mt">New here? <a href="/login?tab=register"><b>Create an account</b></a></p>
+  <% } else { %>
+  <form method="post" action="/register"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field"><label>Full name</label><input type="text" name="name" value="<%= form.name || '' %>" required autocomplete="name"></div>
+    <div class="field"><label>E-mail</label><input type="email" name="email" value="<%= form.email || '' %>" required autocomplete="email"></div>
+    <div class="field"><label>Mobile number</label><input type="tel" name="phone" value="<%= form.phone || '' %>" required autocomplete="tel" inputmode="numeric" placeholder="10-digit mobile"></div>
+    <div class="row2"><div class="field"><label>Password</label><input type="password" name="password" minlength="8" required autocomplete="new-password"></div><div class="field"><label>Confirm</label><input type="password" name="password2" minlength="8" required autocomplete="new-password"></div></div>
+    <button class="btn red block" type="submit">Create account</button></form>
+  <p class="center small muted mt">Already registered? <a href="/login"><b>Login</b></a></p>
+  <% } %>
+</div>

@@ -1,0 +1,14 @@
+<div class="pagehead"><h1><%= title %></h1><a class="btn ghost" href="/admin/<%= cfg.key %>">← Back</a></div>
+<form class="card" style="max-width:760px" method="post" enctype="multipart/form-data" action="/admin/<%= cfg.key %>/save?_csrf=<%= csrf %>">
+  <% if (row.id) { %><input type="hidden" name="id" value="<%= row.id %>"><% } %>
+  <% cfg.fields.forEach((f) => { const v = row[f.k]; %>
+  <% if (f.type === 'checkbox') { %><div class="field"><label class="check"><input type="checkbox" name="<%= f.k %>" <%= (v === true || v === 1 || v === 'on' || v === '1') ? 'checked' : '' %>> <%= f.l %></label><% if (f.help) { %><div class="help"><%= f.help %></div><% } %></div>
+  <% } else { %><div class="field"><label for="f_<%= f.k %>"><%= f.l %><%= f.required ? ' *' : '' %></label>
+    <% if (f.type === 'textarea') { %><textarea id="f_<%= f.k %>" name="<%= f.k %>"><%= v || '' %></textarea>
+    <% } else if (f.type === 'select') { %><select id="f_<%= f.k %>" name="<%= f.k %>"><% (f.opts || []).forEach(([ov, ol]) => { %><option value="<%= ov %>" <%= String(v ?? '') === String(ov) ? 'selected' : '' %>><%= ol %></option><% }) %></select>
+    <% } else if (f.type === 'image') { %><% if (v) { %><div style="margin-bottom:8px"><img src="/uploads/t_<%= v %>" alt="" style="max-height:110px;border-radius:6px"> <label class="check small"><input type="checkbox" name="remove_image"> Remove image</label></div><% } %><input type="file" id="f_<%= f.k %>" name="<%= f.k %>" accept="image/*">
+    <% } else { %><input id="f_<%= f.k %>" type="<%= f.type === 'number' ? 'number' : f.type || 'text' %>" name="<%= f.k %>" value="<%= v ?? '' %>" <%= f.step ? 'step=' + f.step : (f.type === 'number' ? 'step=any' : '') %> <%= f.required ? 'required' : '' %>><% } %>
+    <% if (f.help) { %><div class="help"><%= f.help %></div><% } %></div><% } %>
+  <% }) %>
+  <button class="btn">Save</button> <a class="btn ghost" href="/admin/<%= cfg.key %>">Cancel</a>
+</form>

@@ -1,0 +1,6 @@
+<div class="pagehead"><h1><%= title %></h1><a class="btn ghost" href="/admin/roles">← Back</a></div>
+<form class="card" style="max-width:720px" method="post" action="/admin/roles/save"><input type="hidden" name="_csrf" value="<%= csrf %>"><% if (r.id) { %><input type="hidden" name="id" value="<%= r.id %>"><% } %>
+<div class="field"><label>Role name *</label><input type="text" name="name" value="<%= r.name || '' %>" required></div>
+<h3>Access permissions</h3><div class="perm"><div class="h">Module</div><div class="h">View</div><div class="h">Edit / manage</div>
+<% U.MODULES.forEach(([m, label, acts]) => { %><div><%= label %></div><div><% if (acts.includes('view')) { %><input type="checkbox" name="perm" value="<%= m %>.view" <%= granted.has(m + '.view') ? 'checked' : '' %>><% } %></div><div><% if (acts.includes('edit')) { %><input type="checkbox" name="perm" value="<%= m %>.edit" <%= granted.has(m + '.edit') ? 'checked' : '' %>><% } else { %><span class="muted">—</span><% } %></div><% }) %></div>
+<p class="help">“Edit” automatically includes “View”.</p><button class="btn">Save role</button></form>

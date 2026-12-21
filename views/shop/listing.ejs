@@ -1,0 +1,28 @@
+<% const pageUrl = (p) => path + qs({ page: p }); %>
+<nav class="crumbs" aria-label="Breadcrumb"><% crumbs.forEach((c) => { %><% if (c.u) { %><a href="<%= c.u %>"><%= c.n %></a><% } else { %><span><%= c.n %></span><% } %><% }) %></nav>
+<h1 style="font-size:30px"><%= heading %> <small class="muted" style="font:500 15px var(--sans)">(<%= result.total %> book<%= result.total === 1 ? '' : 's' %>)</small></h1>
+<% if (locals.intro) { %><p class="muted" style="max-width:800px"><%= intro %></p><% } %>
+<% if (locals.subs && subs.length) { %><div class="subchips"><% if (parent) { %><a class="chip" href="/category/<%= parent.slug %>">All <%= parent.name %></a><% } %><% subs.forEach((s) => { %><a class="chip <%= cat && cat.id === s.id ? 'on' : '' %>" href="/category/<%= s.slug %>"><%= s.name %></a><% }) %></div><% } %>
+<div class="lay">
+  <aside class="filters" id="filters"><form method="get" id="ff">
+    <% if (locals.searchText !== undefined) { %><input type="hidden" name="q" value="<%= searchText %>"><% } %><input type="hidden" name="sort" value="<%= f.sort %>">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px"><b style="font-size:17px">Filters</b><a class="small" href="<%= (locals.cat ? '/category/' + cat.slug : path) + (locals.searchText ? '?q=' + encodeURIComponent(searchText) : '') %>">Clear all</a></div>
+    <div class="fg"><h4>Availability</h4><label class="check"><input type="checkbox" name="instock" value="1" <%= f.instock ? 'checked' : '' %>> In stock only</label><label class="check"><input type="checkbox" name="discount" value="1" <%= f.discount ? 'checked' : '' %>> On discount</label></div>
+    <div class="fg"><h4>Price</h4><% [['', 'Any price'], ['0-200', 'Under ₹200'], ['200-500', '₹200 – ₹500'], ['500-1000', '₹500 – ₹1000'], ['1000-', 'Over ₹1000']].forEach(([v, l]) => { %><label class="check"><input type="radio" name="price" value="<%= v %>" <%= f.price === v ? 'checked' : '' %>> <%= l %></label><% }) %></div>
+    <% if (facets.languages.length > 1) { %><div class="fg"><h4>Language</h4><% facets.languages.forEach((l) => { %><label class="check"><input type="checkbox" name="lang" value="<%= l.language %>" <%= f.lang.includes(l.language) ? 'checked' : '' %>> <%= l.language %><span><%= l.n %></span></label><% }) %></div><% } %>
+    <% if (facets.authors.length > 1) { %><div class="fg"><h4>Author</h4><% facets.authors.forEach((a) => { %><label class="check"><input type="checkbox" name="author" value="<%= a.slug %>" <%= f.authors.includes(a.slug) ? 'checked' : '' %>> <%= a.name %><span><%= a.n %></span></label><% }) %></div><% } %>
+    <noscript><button class="btn block mt" type="submit">Apply</button></noscript>
+  </form></aside>
+  <section>
+    <div class="toolbar"><button class="btn ghost sm fbtn" id="fbtn" type="button">☰ Filters</button>
+      <form method="get" id="sf" style="margin-left:auto;display:flex;gap:8px;align-items:center"><% for (const [k, v] of Object.entries(query)) { if (k !== 'sort' && k !== 'page') [].concat(v).forEach((x) => { %><input type="hidden" name="<%= k %>" value="<%= x %>"><% }) } %>
+        <label for="sort" class="small muted" style="margin:0">Sort by</label>
+        <select name="sort" id="sort" onchange="this.form.submit()"><% [['relevance', 'Relevance'], ['popular', 'Popularity'], ['new', 'Newest'], ['price_asc', 'Price: low to high'], ['price_desc', 'Price: high to low'], ['discount', 'Discount'], ['rating', 'Rating']].forEach(([v, l]) => { %><option value="<%= v %>" <%= f.sort === v ? 'selected' : '' %>><%= l %></option><% }) %></select></form></div>
+    <% if (result.items.length) { %>
+      <div class="grid"><% result.items.forEach((b) => { %><%- include('../partials/card', { b }) %><% }) %></div>
+      <%- include('../partials/pager', { pages: result.pages, page: result.page, pageUrl }) %>
+    <% } else { %>
+      <div class="empty"><h3>No books found</h3><p class="muted">Try removing some filters or searching for something else.</p><a class="btn" href="/">Back to home</a></div>
+    <% } %>
+  </section>
+</div>

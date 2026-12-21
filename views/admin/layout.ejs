@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title><%= locals.title || 'Admin' %> · <%= S.store_name %> Admin</title><link rel="icon" href="/img/logo-mark.jpg"><link rel="stylesheet" href="/css/admin.css?v=1"></head>
+<body><div class="shell">
+<aside class="side" id="side"><div class="logo"><img src="/img/logo-mark.jpg" alt="<%= S.store_name %>"></div>
+<% const NAV = [
+ ['', [['dashboard', '/admin', '📊', 'Dashboard', 'dashboard.view']]],
+ ['Sales', [['orders', '/admin/orders', '📦', 'Orders', 'orders.view'], ['carts', '/admin/carts', '🛒', 'Customer carts', 'carts.view'], ['customers', '/admin/customers', '👥', 'Customers', 'customers.view'], ['notify', '/admin/notify', '🔔', 'Notify requests', 'notify.view']]],
+ ['Catalog', [['books', '/admin/books', '📚', 'Books', 'catalog.view'], ['categories', '/admin/categories', '🗂', 'Categories', 'catalog.view'], ['authors', '/admin/authors', '✍', 'Authors', 'masters.view'], ['publishers', '/admin/publishers', '🏢', 'Publishers', 'masters.view'], ['couriers', '/admin/couriers', '🚚', 'Courier partners', 'masters.view']]],
+ ['Marketing', [['coupons', '/admin/coupons', '🏷', 'Coupons', 'coupons.view'], ['banners', '/admin/banners', '🖼', 'Home banners', 'content.view'], ['reviews', '/admin/reviews', '⭐', 'Reviews', 'content.view']]],
+ ['Setup', [['shipping', '/admin/shipping', '💰', 'Delivery & COD charges', 'shipping.view'], ['staff', '/admin/staff', '🔐', 'Staff & roles', 'staff.view'], ['settings', '/admin/settings', '⚙', 'Store settings', 'settings.view']]],
+]; %>
+<% NAV.forEach(([g, items]) => { const vis = items.filter((i) => can(i[4])); if (!vis.length) return; %><% if (g) { %><div class="grp"><%= g %></div><% } %><% vis.forEach((i) => { %><a href="<%= i[1] %>" class="<%= nav === i[0] ? 'on' : '' %>"><span class="ic"><%= i[2] %></span><%= i[3] %></a><% }) %><% }) %>
+<div class="grp">Store</div><a href="/" target="_blank" rel="noopener"><span class="ic">🌐</span>View website ↗</a>
+</aside>
+<div class="main"><div class="top"><button class="burger" id="burger" aria-label="Menu">☰</button><b><%= title %></b>
+  <div class="u"><a href="/admin/profile"><%= staff.name %> <span class="badge"><%= staff.role %></span></a><form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost sm">Logout</button></form></div></div>
+<div class="content">
+  <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.msg %></div><% } %>
+  <%- body %>
+</div></div></div>
+<script src="/js/admin.js?v=1"></script></body></html>

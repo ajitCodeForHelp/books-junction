@@ -1,0 +1,40 @@
+<div class="pagehead"><h1><%= title %></h1><a class="btn ghost" href="/admin/books">← Back</a></div>
+<form method="post" enctype="multipart/form-data" action="/admin/books/save?_csrf=<%= csrf %>">
+<% if (b.id) { %><input type="hidden" name="id" value="<%= b.id %>"><% } %>
+<div class="grid2" style="grid-template-columns:2fr 1fr;align-items:start">
+<div>
+  <div class="card mb"><h2>Basic details</h2>
+    <div class="field"><label>Title *</label><input type="text" name="title" value="<%= b.title || '' %>" required maxlength="240"><% if (b.id) { %><label class="check small" style="margin-top:6px"><input type="checkbox" name="regen_slug"> Update the web address (URL) if I changed the title</label><% } %></div>
+    <div class="grid3"><div class="field"><label>Category *</label><select name="category_id" id="cat" required><option value="">Select…</option><% parents.forEach((c) => { %><option value="<%= c.id %>" <%= b.category_id == c.id ? 'selected' : '' %>><%= c.name %></option><% }) %></select></div>
+      <div class="field"><label>Sub-category</label><select name="subcategory_id" id="sub" data-cur="<%= b.subcategory_id || '' %>"><option value="">— None —</option><% subs.forEach((s) => { %><option value="<%= s.id %>" data-parent="<%= s.parent_id %>"><%= s.name %></option><% }) %></select></div>
+      <div class="field"><label>Language / medium</label><select name="language"><% LANGS.forEach((l) => { %><option <%= b.language === l ? 'selected' : '' %>><%= l %></option><% }) %></select></div></div>
+    <div class="grid2"><div class="field"><label>Author</label><select name="author_id"><option value="">— Select —</option><% authors.forEach((a) => { %><option value="<%= a.id %>" <%= b.author_id == a.id ? 'selected' : '' %>><%= a.name %></option><% }) %></select><input type="text" name="new_author" placeholder="…or type a new author name" style="margin-top:6px"></div>
+      <div class="field"><label>Publisher</label><select name="publisher_id"><option value="">— Select —</option><% publishers.forEach((a) => { %><option value="<%= a.id %>" <%= b.publisher_id == a.id ? 'selected' : '' %>><%= a.name %></option><% }) %></select><input type="text" name="new_publisher" placeholder="…or type a new publisher" style="margin-top:6px"></div></div>
+    <div class="field"><label>Description</label><textarea name="description" style="min-height:150px"><%= b.description || '' %></textarea><div class="help">Plain text. Press Enter for a new paragraph.</div></div>
+  </div>
+  <div class="card mb"><h2>Book specifications</h2>
+    <div class="grid4"><div class="field"><label>No. of pages</label><input type="number" name="pages" value="<%= b.pages || '' %>" min="1"></div><div class="field"><label>Weight (grams) *</label><input type="number" name="weight_grams" value="<%= b.weight_grams ?? 300 %>" min="1" required><div class="help">Used for delivery charges</div></div>
+      <div class="field"><label>Binding</label><select name="binding"><option value="">—</option><% BINDINGS.forEach((x) => { %><option <%= b.binding === x ? 'selected' : '' %>><%= x %></option><% }) %></select></div><div class="field"><label>Edition</label><input type="text" name="edition" value="<%= b.edition || '' %>"></div></div>
+    <div class="grid4"><div class="field"><label>ISBN</label><input type="text" name="isbn" value="<%= b.isbn || '' %>"></div><div class="field"><label>SKU</label><input type="text" name="sku" value="<%= b.sku || '' %>"></div><div class="field"><label>Publishing year</label><input type="number" name="publish_year" value="<%= b.publish_year || '' %>" min="1000" max="2100"></div><div class="field"><label>Dimensions</label><input type="text" name="dimensions" value="<%= b.dimensions || '' %>" placeholder="21 x 14 x 2 cm"></div></div>
+  </div>
+  <div class="card"><h2>SEO (optional)</h2><div class="field"><label>Page title</label><input type="text" name="meta_title" value="<%= b.meta_title || '' %>" maxlength="190"></div><div class="field"><label>Meta description</label><input type="text" name="meta_description" value="<%= b.meta_description || '' %>" maxlength="290"></div></div>
+</div>
+<div>
+  <div class="card mb"><h2>Pricing & stock</h2>
+    <div class="grid2"><div class="field"><label>MRP (₹)</label><input type="number" step="0.01" name="mrp" value="<%= b.mrp ?? '' %>" min="0"></div><div class="field"><label>Selling price (₹) *</label><input type="number" step="0.01" name="price" value="<%= b.price ?? '' %>" min="0" required></div></div>
+    <div class="grid2"><div class="field"><label>Stock quantity</label><input type="number" name="stock" value="<%= b.stock ?? 0 %>" min="0"></div><div class="field"><label>Low-stock alert at</label><input type="number" name="low_stock_at" value="<%= b.low_stock_at ?? 5 %>" min="0"></div></div></div>
+  <div class="card mb"><h2>Visibility</h2>
+    <label class="check mb"><input type="checkbox" name="is_active" <%= b.is_active ? 'checked' : '' %>> Active (visible in store)</label>
+    <label class="check mb"><input type="checkbox" name="is_trending" <%= b.is_trending ? 'checked' : '' %>> Trending (home page)</label>
+    <label class="check mb"><input type="checkbox" name="is_featured" <%= b.is_featured ? 'checked' : '' %>> Featured (home page)</label>
+    <label class="check"><input type="checkbox" name="is_new" <%= b.is_new ? 'checked' : '' %>> “New” badge</label></div>
+  <div class="card mb"><h2>Images</h2>
+    <label>Cover image</label><% if (b.image) { %><div style="margin-bottom:8px"><img src="/uploads/t_<%= b.image %>" alt="" style="max-height:140px;border-radius:6px"><label class="check small"><input type="checkbox" name="remove_cover"> Remove</label></div><% } %>
+    <input type="file" name="cover" accept="image/*" data-preview="#pv"><img id="pv" class="hide" alt="" style="max-height:140px;margin-top:8px;border-radius:6px">
+    <div class="help">If empty, a generated cover with the title is shown.</div>
+    <label style="margin-top:14px">More images</label>
+    <% if (images.length) { %><div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px"><% images.forEach((i) => { %><div class="small"><img src="/uploads/t_<%= i.image %>" alt="" style="height:80px;border-radius:5px;display:block"><label class="check"><input type="checkbox" name="del_img" value="<%= i.id %>"> delete</label><label class="check"><input type="radio" name="main_from_gallery" value="<%= i.id %>"> make main</label></div><% }) %></div><% } %>
+    <input type="file" name="gallery" accept="image/*" multiple></div>
+</div></div>
+<div style="display:flex;gap:10px;margin-top:16px"><button class="btn">Save book</button><% if (!b.id) { %><button class="btn ghost" name="save_add" value="1">Save & add another</button><% } %><a class="btn ghost" href="/admin/books">Cancel</a></div>
+</form>

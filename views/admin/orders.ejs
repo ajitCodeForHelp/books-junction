@@ -1,0 +1,34 @@
+<% const stTone = { delivered: 'ok', cancelled: 'red', returned: 'red', shipped: 'blue', pending_payment: 'gray' }; const back = '/admin/orders' + (Object.keys(f).length ? '?' + new URLSearchParams(f).toString() : ''); const q = (o) => new URLSearchParams({ ...f, ...o }).toString(); %>
+<div class="pagehead"><h1>Orders <small class="muted">(<%= total %>)</small></h1>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="muted small" id="selcount"></span>
+    <% if (can('orders.edit')) { %><button class="btn green sm" id="bulktrack" data-needsel disabled>🚚 Add tracking to selected</button>
+    <form id="bulkstatus" method="post" action="/admin/orders/bulk-status" style="display:flex;gap:4px"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="back" value="<%= back %>"><select name="status" style="width:auto"><option value="">Set status…</option><% STATUSES.filter((s) => s !== 'pending_payment').forEach((s) => { %><option value="<%= s %>"><%= s %></option><% }) %></select><button class="btn ghost sm" data-needsel disabled>Apply</button></form><% } %>
+    <button class="btn ghost sm" id="bulkinv" data-needsel disabled>🖨 Invoices</button></div></div>
+<div class="card mb" style="padding:12px 14px"><form class="filters" style="margin:0">
+  <button type="button" class="btn ghost live" id="live" data-top="<%= rows[0] ? rows[0].id : 0 %>" title="Auto-refresh every 30 seconds"><i></i> Live</button>
+  <select name="status"><option value="">All (active)</option><% STATUSES.forEach((s) => { %><option value="<%= s %>" <%= f.status === s ? 'selected' : '' %>><%= s.replace('_', ' ') %> (<%= counts[s] || 0 %>)</option><% }) %></select>
+  <select name="pay"><option value="">COD & online</option><option value="COD" <%= f.pay === 'COD' ? 'selected' : '' %>>COD</option><option value="ONLINE" <%= f.pay === 'ONLINE' ? 'selected' : '' %>>Online</option></select>
+  <select name="pstatus"><option value="">Any payment</option><% ['PAID', 'PENDING', 'FAILED', 'REFUND_DUE', 'REFUNDED'].forEach((s) => { %><option <%= f.pstatus === s ? 'selected' : '' %>><%= s %></option><% }) %></select>
+  <select name="courier"><option value="">Any courier</option><option value="none" <%= f.courier === 'none' ? 'selected' : '' %>>Not assigned</option><% couriers.forEach((c) => { %><option value="<%= c.id %>" <%= f.courier == c.id ? 'selected' : '' %>><%= c.name %></option><% }) %></select>
+  <label class="small" style="margin:0">Start Date:</label><input type="date" name="from" value="<%= f.from || '' %>"><label class="small" style="margin:0">End Date:</label><input type="date" name="to" value="<%= f.to || '' %>">
+  <input type="search" name="q" value="<%= f.q || '' %>" placeholder="Search all Orders…" style="min-width:200px"><button class="btn">Filter</button><a href="/admin/orders" class="small">Reset</a>
+  <span style="margin-left:auto;display:flex;gap:6px"><select id="dlfmt"><option value="csv">CSV (Excel)</option><option value="pdf">PDF / Print</option></select><button type="button" class="btn black" id="dlbtn">Download</button></span></form></div>
+<div class="card np tw"><table id="ordtable"><thead><tr><th><input type="checkbox" id="selall" aria-label="Select all"></th><th>Order ID</th><th>Date</th><th>Customer</th><th class="right">Amount</th><th>Payment</th><th class="right">Items</th><th>Delivery</th><th>Tracking Id</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+<% rows.forEach((o) => { %><tr>
+  <td><input type="checkbox" class="rowchk" value="<%= o.id %>" data-no="<%= o.order_no %>" data-tracking="<%= o.tracking_no || '' %>" data-courier="<%= o.courier_id || '' %>"></td>
+  <td><a href="/admin/orders/<%= o.id %>"><b><%= o.order_no %></b></a></td><td class="nowrap"><%= U.fmtDateTime(o.created_at) %></td>
+  <td><%= o.ship_name %><div class="small muted"><%= o.ship_phone %></div></td><td class="right"><b><%= U.money(o.total) %></b></td>
+  <td><span class="badge <%= o.payment_status === 'PAID' ? 'ok' : (o.payment_status === 'PENDING' ? 'warn' : 'red') %>"><%= o.payment_status.replace('_', ' ') %></span><div class="small muted"><%= o.payment_method %></div></td>
+  <td class="right"><%= o.item_count %></td><td style="text-transform:capitalize"><%= o.delivery_type %> Delivery</td>
+  <td><% if (o.tracking_no) { %><b><%= o.tracking_no %></b><div class="small muted"><%= o.courier %></div><% } else { %><span class="muted">NaN</span><% } %></td>
+  <td><span class="badge <%= stTone[o.status] || 'warn' %>"><%= o.status.replace('_', ' ') %></span></td>
+  <td class="nowrap"><% if (can('orders.edit') && ['placed', 'confirmed', 'packed', 'shipped'].includes(o.status)) { %><button class="btn soft sm" data-track data-id="<%= o.id %>" data-no="<%= o.order_no %>" data-tracking="<%= o.tracking_no || '' %>" data-courier="<%= o.courier_id || '' %>"><%= o.tracking_no ? 'Edit' : 'Add' %> Tracking</button><% } %>
+    <% if (can('orders.edit') && ['placed', 'confirmed', 'packed', 'pending_payment'].includes(o.status)) { %><form method="post" action="/admin/orders/<%= o.id %>/status" style="display:inline" data-confirm="Cancel order <%= o.order_no %>? Stock will be restored."><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="cancelled"><button class="btn soft sm">Cancel Order</button></form><% } %></td></tr>
+<% }) %><% if (!rows.length) { %><tr><td colspan="11" class="center muted" style="padding:40px">No orders match these filters.</td></tr><% } %></tbody></table></div>
+<%- include('../partials/apager', { page, pages, base: '/admin/orders', q: f }) %>
+
+<div class="modal" id="trkmodal"><div class="box"><form method="post" action="/admin/orders/assign"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="back" value="<%= back %>">
+  <table><thead><tr><th>Order ID</th><th>Tracking ID</th><th>Courier Partner ID</th><th style="width:110px">Remove</th></tr></thead><tbody id="trkbody"></tbody></table>
+  <div class="acts"><button class="btn green" style="padding:12px 20px">Submit</button><button type="button" class="btn" id="trkcancel" style="background:#f00;border-color:#f00;padding:12px 18px">cancel</button></div>
+  <p class="small muted center" style="margin:0 0 14px">Saving marks each order as <b>Shipped</b> and shows the tracking number to the customer.</p></form></div></div>
+<script type="application/json" id="couriers-json"><%- JSON.stringify(couriers.map((c) => ({ id: c.id, name: c.name }))).replace(/</g, '\\u003c') %></script>

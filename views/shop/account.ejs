@@ -1,0 +1,14 @@
+<div class="acc"><%- include('../partials/accnav') %>
+<div>
+  <div class="card mb"><h2 style="font-size:22px">My profile</h2>
+    <p class="muted"><%= stats.n %> order<%= stats.n == 1 ? '' : 's' %> placed · <%= U.money(stats.s || 0) %> spent</p>
+    <form method="post" action="/account" style="max-width:520px"><input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="field"><label>Full name</label><input type="text" name="name" value="<%= cust.name %>" required></div>
+      <div class="field"><label>E-mail (login)</label><input type="email" value="<%= cust.email %>" disabled></div>
+      <div class="field"><label>Mobile</label><input type="tel" name="phone" value="<%= cust.phone || '' %>" required></div>
+      <button class="btn" type="submit">Save changes</button></form></div>
+  <% if (recent.length) { %><div class="card mb"><div class="sec-h" style="margin:0 0 8px"><h3 style="margin:0;font-size:18px">Recent orders</h3><a href="/account/orders">View all</a></div>
+    <% recent.forEach((o) => { %><div class="ln" style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><a href="/account/orders/<%= o.order_no %>"><b><%= o.order_no %></b></a><span><%= U.money(o.total) %></span><span class="badge <%= {delivered:'ok',cancelled:'red',shipped:'blue'}[o.status] || 'warn' %>"><%= o.status %></span></div><% }) %></div><% } %>
+  <div class="card"><h3 style="font-size:18px">Change password</h3><form method="post" action="/account/password" style="max-width:520px"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field"><label>Current password</label><input type="password" name="current" required autocomplete="current-password"></div><div class="field"><label>New password (min 8)</label><input type="password" name="password" minlength="8" required autocomplete="new-password"></div><button class="btn ghost" type="submit">Update password</button></form></div>
+</div></div>

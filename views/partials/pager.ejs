@@ -1,0 +1,7 @@
+<% if (pages > 1) { const win = []; for (let i = 1; i <= pages; i++) if (i === 1 || i === pages || Math.abs(i - page) <= 2) win.push(i); %>
+<nav class="pager" aria-label="Pagination">
+  <% if (page > 1) { %><a href="<%= pageUrl(page - 1) %>" rel="prev">‹ Prev</a><% } %>
+  <% let last = 0; win.forEach((i) => { if (i - last > 1) { %><span>…</span><% } %><% if (i === page) { %><span class="cur"><%= i %></span><% } else { %><a href="<%= pageUrl(i) %>"><%= i %></a><% } last = i; }) %>
+  <% if (page < pages) { %><a href="<%= pageUrl(page + 1) %>" rel="next">Next ›</a><% } %>
+</nav>
+<% } %>

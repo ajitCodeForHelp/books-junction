@@ -1,0 +1,2 @@
+<% if (pages > 1) { const sp = (p) => { const u = new URLSearchParams(); Object.entries(q || {}).forEach(([k, v]) => { if (v) u.set(k, v); }); u.set('page', p); return base + '?' + u.toString(); }; %>
+<div class="pager"><% if (page > 1) { %><a href="<%= sp(page - 1) %>">‹ Prev</a><% } %><% for (let i = Math.max(1, page - 3); i <= Math.min(pages, page + 3); i++) { %><% if (i === page) { %><span class="cur"><%= i %></span><% } else { %><a href="<%= sp(i) %>"><%= i %></a><% } %><% } %><% if (page < pages) { %><a href="<%= sp(page + 1) %>">Next ›</a><% } %></div><% } %>

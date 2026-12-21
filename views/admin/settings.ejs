@@ -1,0 +1,9 @@
+<div class="pagehead"><h1>Store settings</h1></div>
+<form class="card" method="post" action="/admin/settings" style="max-width:760px"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<div class="grid2"><div class="field"><label>Store name</label><input type="text" name="store_name" value="<%= S.store_name %>" required></div><div class="field"><label>Tagline</label><input type="text" name="tagline" value="<%= S.tagline %>"></div></div>
+<div class="grid3"><div class="field"><label>Contact e-mail</label><input type="text" name="email" value="<%= S.email %>"></div><div class="field"><label>Phone</label><input type="text" name="phone" value="<%= S.phone %>"></div><div class="field"><label>WhatsApp number</label><input type="text" name="whatsapp" value="<%= S.whatsapp %>" placeholder="919876543210"><div class="help">Shows a chat button on the site</div></div></div>
+<div class="field"><label>Address (footer & invoices)</label><textarea name="address" style="min-height:60px"><%= S.address %></textarea></div>
+<div class="field"><label>Top announcement bar</label><input type="text" name="announcement" value="<%= S.announcement %>"></div>
+<div class="field"><label>Default SEO description</label><input type="text" name="meta_description" value="<%= S.meta_description %>"></div>
+<div class="grid2"><div class="field"><label>Order number prefix</label><input type="text" name="order_prefix" value="<%= S.order_prefix %>" maxlength="10"><div class="help">Orders look like ORD-0000001898</div></div><input type="hidden" name="low_stock_default" value="<%= S.low_stock_default %>"></div>
+<% if (can('settings.edit')) { %><button class="btn">Save settings</button><% } %></form>

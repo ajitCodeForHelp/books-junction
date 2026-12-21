@@ -1,0 +1,23 @@
+<div class="acc"><%- include('../partials/accnav') %>
+<div>
+  <p class="small"><a href="/account/orders">← All orders</a></p>
+  <div class="card mb"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h2 style="font-size:22px;margin:0"><%= o.order_no %></h2><span class="muted small">Placed <%= U.fmtDateTime(o.created_at) %></span></div>
+    <div><span class="badge <%= {delivered:'ok',cancelled:'red',returned:'red',shipped:'blue'}[o.status] || 'warn' %>" style="font-size:14px;text-transform:capitalize"><%= o.status.replace('_', ' ') %></span></div></div>
+    <% if (o.tracking_no) { %><div class="track mt"><div><div class="small muted">Shipped via <b><%= o.courier %></b> · Tracking number</div><code id="tn"><%= o.tracking_no %></code> <button class="link-btn small" type="button" data-copy-text="<%= o.tracking_no %>">Copy</button></div>
+      <a class="btn red" href="/account/orders/<%= o.order_no %>/track" target="_blank" rel="noopener" data-copy="<%= o.tracking_no %>">Track order →</a></div>
+      <p class="small muted">“Track order” opens <%= o.courier %>’s tracking page — paste your tracking number there (it is copied for you).</p><% } %>
+    <% if (o.status === 'pending_payment') { %><div class="flash info mt">Payment pending. <a href="/pay/<%= o.order_no %>"><b>Complete payment →</b></a></div><% } %></div>
+  <div class="two" style="grid-template-columns:1fr 320px">
+    <div class="card"><h3 style="font-size:18px">Items</h3><% items.forEach((i) => { %><div class="ci" style="grid-template-columns:60px 1fr auto"><img src="<%= U.cover({ id: i.book_id, image: i.image }) %>" alt="" style="width:60px;height:86px"><div><a href="/book/<%= i.slug %>"><b><%= i.title %></b></a><div class="small muted">Qty <%= i.qty %> × <%= U.money(i.price) %></div></div><b><%= U.money(i.price * i.qty) %></b></div><% }) %>
+      <h3 style="font-size:18px;margin-top:22px">Order timeline</h3><ul class="tl"><% hist.slice().reverse().forEach((h) => { %><li><b style="text-transform:capitalize"><%= h.status.replace('_', ' ') %></b><div class="small muted"><%= U.fmtDateTime(h.created_at) %><%= h.note ? ' — ' + h.note : '' %></div></li><% }) %></ul></div>
+    <div><div class="card mb"><h3 style="font-size:18px">Payment summary</h3>
+      <div class="ln small" style="display:flex;justify-content:space-between"><span>Subtotal</span><span><%= U.money(o.subtotal) %></span></div>
+      <% if (o.discount > 0) { %><div class="ln small" style="display:flex;justify-content:space-between;color:var(--ok)"><span>Discount <%= o.coupon_code ? '(' + o.coupon_code + ')' : '' %></span><span>− <%= U.money(o.discount) %></span></div><% } %>
+      <div class="ln small" style="display:flex;justify-content:space-between"><span><%= o.delivery_type === 'express' ? 'Express' : 'Standard' %> delivery</span><span><%= o.shipping_charge ? U.money(o.shipping_charge) : 'FREE' %></span></div>
+      <% if (o.cod_charge > 0) { %><div class="ln small" style="display:flex;justify-content:space-between"><span>COD charge</span><span><%= U.money(o.cod_charge) %></span></div><% } %>
+      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:17px;border-top:2px dashed var(--line);margin-top:8px;padding-top:10px"><span>Total</span><span><%= U.money(o.total) %></span></div>
+      <p class="small muted" style="margin-bottom:0"><%= o.payment_method === 'COD' ? 'Cash on Delivery' : 'Online payment' %> · <%= o.payment_status.replace('_', ' ') %></p></div>
+    <div class="card mb"><h3 style="font-size:18px">Delivery address</h3><p style="margin:0"><b><%= o.ship_name %></b><br><%= o.ship_line1 %><%= o.ship_line2 ? ', ' + o.ship_line2 : '' %><%= o.ship_landmark ? ', ' + o.ship_landmark : '' %><br><%= o.ship_city %>, <%= o.ship_state %> – <%= o.ship_pincode %><br>📞 <%= o.ship_phone %></p></div>
+    <% if (canCancel) { %><form method="post" action="/account/orders/<%= o.order_no %>/cancel" data-confirm="Cancel this order?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost block" style="color:var(--red);border-color:var(--red)">Cancel order</button></form><% } %></div>
+  </div>
+</div></div>

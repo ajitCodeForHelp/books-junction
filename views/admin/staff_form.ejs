@@ -1,0 +1,6 @@
+<div class="pagehead"><h1><%= title %></h1><a class="btn ghost" href="/admin/staff">← Back</a></div>
+<form class="card" style="max-width:640px" method="post" action="/admin/staff/save"><input type="hidden" name="_csrf" value="<%= csrf %>"><% if (s.id) { %><input type="hidden" name="id" value="<%= s.id %>"><% } %>
+<div class="grid2"><div class="field"><label>Name *</label><input type="text" name="name" value="<%= s.name || '' %>" required></div><div class="field"><label>Phone</label><input type="text" name="phone" value="<%= s.phone || '' %>"></div></div>
+<div class="grid2"><div class="field"><label>E-mail (login) *</label><input type="email" name="email" value="<%= s.email || '' %>" required></div><div class="field"><label>Role *</label><select name="role_id" required><option value="">Select role…</option><% roles.forEach((r) => { %><option value="<%= r.id %>" <%= s.role_id == r.id ? 'selected' : '' %>><%= r.name %></option><% }) %></select></div></div>
+<div class="field"><label>Password <%= s.id ? '(leave blank to keep current)' : '*' %></label><input type="password" name="password" minlength="8" autocomplete="new-password" <%= s.id ? '' : 'required' %>></div>
+<label class="check mb"><input type="checkbox" name="active" <%= s.active ? 'checked' : '' %>> Active (can log in)</label><button class="btn">Save</button></form>

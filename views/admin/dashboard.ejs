@@ -1,0 +1,23 @@
+<% const pct = (a, b) => (b ? Math.round(((a - b) / b) * 100) : null); const mp = pct(month.s, lastMonth.s); const mx = Math.max(1, ...days.map((d) => d.s)); const stMap = Object.fromEntries(statusRows.map((s) => [s.status, s.n])); %>
+<div class="pagehead"><h1>Dashboard</h1><span class="muted"><%= U.fmtDate(U.istDate()) %></span></div>
+<div class="grid4 mb">
+  <div class="card stat k"><span class="l">Today's sales</span><span class="n"><%= U.money(today.s) %></span><span class="d muted"><%= today.n %> order<%= today.n === 1 ? '' : 's' %></span></div>
+  <div class="card stat k g"><span class="l">This month</span><span class="n"><%= U.money(month.s) %></span><span class="d <%= mp !== null && mp < 0 ? '' : '' %>" style="color:<%= mp !== null && mp < 0 ? 'var(--red)' : 'var(--ok)' %>"><%= month.n %> orders<%= mp !== null ? ' · ' + (mp >= 0 ? '▲ ' : '▼ ') + Math.abs(mp) + '% vs last month' : '' %></span></div>
+  <div class="card stat k r"><span class="l">To process</span><span class="n"><%= pending %></span><span class="d"><a href="/admin/orders?courier=none&status=placed"><%= unshipped %> without tracking →</a></span></div>
+  <div class="card stat k y"><span class="l">Avg. order value (month)</span><span class="n"><%= U.money(month.n ? month.s / month.n : 0) %></span><span class="d muted"><%= bookCount %> books in catalogue</span></div>
+</div>
+<div class="grid4 mb">
+  <a class="card stat" href="/admin/books?stock=out"><span class="l">Out of stock</span><span class="n" style="color:var(--red)"><%= outStock %></span><span class="d muted"><%= lowStock %> more running low</span></a>
+  <a class="card stat" href="/admin/customers"><span class="l">Customers</span><span class="n"><%= custTotal %></span><span class="d muted">+<%= custMonth %> this month</span></a>
+  <a class="card stat" href="/admin/carts"><span class="l">Open carts</span><span class="n"><%= carts.customers %></span><span class="d muted"><%= U.money(carts.value) %> not yet ordered</span></a>
+  <a class="card stat" href="/admin/notify"><span class="l">Notify requests</span><span class="n"><%= notifyN %></span><span class="d muted">waiting for restock</span></a>
+</div>
+<div class="grid2 mb" style="grid-template-columns:2fr 1fr">
+  <div class="card"><h2>Sales — last 14 days</h2><div class="bars"><% days.forEach((d) => { %><div class="c" title="<%= d.d %> · <%= d.n %> orders · <%= U.money(d.s) %>"><span class="v"><%= d.s ? Math.round(d.s) : '' %></span><div class="b" style="height:<%= Math.max(1, d.s / mx * 100) %>%"></div><small><%= d.d.slice(8) %>/<%= d.d.slice(5, 7) %></small></div><% }) %></div></div>
+  <div class="card"><h2>Orders by status</h2><% U.ORDER_STATUSES.forEach((s) => { const n = stMap[s] || 0; const tot = Object.values(stMap).reduce((a, b) => a + b, 0) || 1; %><div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between"><a href="/admin/orders?status=<%= s %>" style="text-transform:capitalize"><%= s %></a><b><%= n %></b></div><div style="height:6px;background:#eef0f6;border-radius:4px"><div style="height:6px;border-radius:4px;background:<%= {delivered:'#0a7d4f',cancelled:'#c8102e',returned:'#c8102e',shipped:'#2f5bd3'}[s] || '#d4a017' %>;width:<%= n / tot * 100 %>%"></div></div></div><% }) %>
+    <p class="small muted" style="margin:12px 0 0">Last 30 days payments: <% pay.forEach((p) => { %><b><%= p.payment_method %></b> <%= p.n %> (<%= U.money(p.s) %>) &nbsp;<% }) %></p></div>
+</div>
+<div class="grid2">
+  <div class="card np"><div style="padding:16px 18px 0"><h2>Recent orders</h2></div><table><tbody><% recent.forEach((o) => { %><tr><td><a href="/admin/orders/<%= o.id %>"><b><%= o.order_no %></b></a><div class="small muted"><%= U.fmtDateTime(o.created_at) %></div></td><td><%= o.name %></td><td><b><%= U.money(o.total) %></b><div class="small muted"><%= o.payment_method %> · <%= o.payment_status %></div></td><td><span class="badge"><%= o.status %></span></td></tr><% }) %><% if (!recent.length) { %><tr><td class="muted center" style="padding:30px">No orders yet</td></tr><% } %></tbody></table></div>
+  <div class="card np"><div style="padding:16px 18px 0"><h2>Top sellers — last 30 days</h2></div><table><tbody><% top.forEach((t, i) => { %><tr><td><b><%= i + 1 %>.</b> <%= t.title %></td><td class="right"><%= t.qty %> sold</td><td class="right"><b><%= U.money(t.rev) %></b></td></tr><% }) %><% if (!top.length) { %><tr><td class="muted center" style="padding:30px">No sales in this period</td></tr><% } %></tbody></table></div>
+</div>

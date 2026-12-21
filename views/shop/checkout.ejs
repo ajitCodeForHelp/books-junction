@@ -1,0 +1,38 @@
+<div class="steps"><span>1. Cart</span><span class="on">2. Address & payment</span><span>3. Done</span></div>
+<form method="post" action="/checkout" class="two" id="co">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div>
+    <div class="card mb"><h3 style="font-size:19px">Delivery address</h3>
+      <% addresses.forEach((a, i) => { %>
+      <label class="opt"><input type="radio" name="address_id" value="<%= a.id %>" <%= (form.address_id ? form.address_id == a.id : i === 0) ? 'checked' : '' %>><span><b><%= a.name %> <% if (a.is_default) { %><span class="badge">Default</span><% } %></b><%= a.line1 %><%= a.line2 ? ', ' + a.line2 : '' %><%= a.landmark ? ', ' + a.landmark : '' %><br><%= a.city %>, <%= a.state %> – <%= a.pincode %><br><span class="muted">📞 <%= a.phone %></span></span></label>
+      <% }) %>
+      <label class="opt"><input type="radio" name="address_id" value="new" <%= (!addresses.length || form.address_id === 'new') ? 'checked' : '' %>><span><b>+ Deliver to a new address</b></span></label>
+      <div id="newaddr" class="hide" style="margin-top:10px">
+        <div class="row2"><div class="field"><label>Full name *</label><input type="text" name="name" value="<%= form.name || cust.name %>" autocomplete="name"></div><div class="field"><label>Mobile number *</label><input type="tel" name="phone" value="<%= form.phone || cust.phone || '' %>" autocomplete="tel" inputmode="numeric"></div></div>
+        <div class="field"><label>House no., building, street *</label><input type="text" name="line1" value="<%= form.line1 || '' %>" autocomplete="address-line1"></div>
+        <div class="row2"><div class="field"><label>Area / locality</label><input type="text" name="line2" value="<%= form.line2 || '' %>"></div><div class="field"><label>Landmark</label><input type="text" name="landmark" value="<%= form.landmark || '' %>"></div></div>
+        <div class="row3"><div class="field"><label>PIN code *</label><input type="text" name="pincode" value="<%= form.pincode || '' %>" maxlength="6" inputmode="numeric" autocomplete="postal-code"></div><div class="field"><label>City *</label><input type="text" name="city" value="<%= form.city || '' %>"></div>
+          <div class="field"><label>State *</label><select name="state"><option value="">Select state</option><% U.INDIAN_STATES.forEach((s) => { %><option <%= form.state === s ? 'selected' : '' %>><%= s %></option><% }) %></select></div></div>
+        <label class="check"><input type="checkbox" name="save_address" checked> Save this address for next time</label>
+      </div>
+    </div>
+    <div class="card mb"><h3 style="font-size:19px">Payment method</h3>
+      <% if (codOk) { %><label class="opt"><input type="radio" name="payment" value="COD" <%= payment === 'COD' ? 'checked' : '' %>><span><b>Cash on Delivery</b><span class="small muted">Pay in cash when your order arrives<% if (t.codCharge) { %> (COD fee <%= U.money(t.codCharge) %>)<% } %></span></span><span class="p"><%= t.codCharge ? '+ ' + U.money(t.codCharge) : 'FREE' %></span></label><% } %>
+      <% if (onlineOk) { %><label class="opt"><input type="radio" name="payment" value="ONLINE" <%= payment === 'ONLINE' ? 'checked' : '' %>><span><b>Pay online</b><span class="small muted">UPI, debit/credit cards, net banking, wallets — secured by Razorpay</span></span><span class="p">No extra fee</span></label><% } %>
+      <% if (!codOk && !onlineOk) { %><div class="flash error">No payment method is available right now. Please contact us.</div><% } else if (!codOk) { %><p class="small muted">Cash on Delivery isn't available for this order value.</p><% } %>
+    </div>
+    <div class="card"><label for="note">Order note (optional)</label><textarea id="note" name="note" maxlength="500" placeholder="Any delivery instructions?"><%= form.note || '' %></textarea></div>
+  </div>
+  <aside class="card sum">
+    <h3 style="font-size:19px">Order summary</h3>
+    <% lines.forEach((l) => { %><div class="ln small"><span><%= l.book.title.length > 32 ? l.book.title.slice(0, 32) + '…' : l.book.title %> × <%= l.qty %></span><span><%= U.money(l.book.price * l.qty) %></span></div><% }) %>
+    <hr style="border:0;border-top:1px solid var(--line)">
+    <div class="ln"><span>Subtotal</span><span><%= U.money(t.subtotal) %></span></div>
+    <% if (t.discount) { %><div class="ln" style="color:var(--ok)"><span>Coupon (<%= t.coupon.code %>)</span><span>− <%= U.money(t.discount) %></span></div><% } %>
+    <div class="ln"><span><%= delivery === 'express' ? 'Express' : 'Standard' %> delivery · <%= U.weightLabel(t.weight) %></span><span><%= t.freeShipping ? 'FREE' : U.money(t.shipping) %></span></div>
+    <div class="ln" id="codline" <%= t.cod ? '' : 'hidden' %>><span>COD charge</span><span id="codamt"><%= U.money(t.codCharge) %></span></div>
+    <div class="ln tot"><span>Total payable</span><span id="grand" data-base="<%= t.total - t.cod %>" data-cod="<%= t.codCharge %>"><%= U.money(t.total) %></span></div>
+    <button class="btn red block mt" type="submit" id="placebtn" <%= (!codOk && !onlineOk) ? 'disabled' : '' %>>Place order</button>
+    <p class="small muted center">Change delivery option or coupon in your <a href="/cart">cart</a>.</p>
+  </aside>
+</form>

@@ -1,0 +1,24 @@
+<% if (banners.length) { %>
+<section class="hero" aria-label="Offers"><div class="slides" id="slides">
+  <% banners.forEach((b) => { %><div class="slide"><% if (b.image) { %><img class="bg" src="/uploads/<%= b.image %>" alt="" loading="lazy"><% } %><div class="t"><h2><%= b.title %></h2><% if (b.subtitle) { %><p><%= b.subtitle %></p><% } %><% if (b.link) { %><a class="btn gold" href="<%= b.link %>"><%= b.button_text || 'Shop now' %> →</a><% } %></div></div><% }) %>
+</div><% if (banners.length > 1) { %><div class="dots" id="dots"><% banners.forEach((b, i) => { %><button class="<%= i === 0 ? 'on' : '' %>" aria-label="Slide <%= i + 1 %>"></button><% }) %></div><% } %></section>
+<% } else { %>
+<section class="hero"><div class="slides"><div class="slide"><div class="t"><h1 style="color:#fff;font-size:40px">Welcome to <%= S.store_name %></h1><p><%= S.tagline %></p><a class="btn gold" href="/search">Browse all books →</a></div></div></div></section>
+<% } %>
+<div class="perks">
+  <div class="perk"><div class="ic">🚚</div><div><b>Pan-India delivery</b><span>Standard & express options</span></div></div>
+  <div class="perk"><div class="ic">💵</div><div><b>Cash on Delivery</b><span>Pay when it arrives</span></div></div>
+  <div class="perk"><div class="ic">📚</div><div><b>100% genuine books</b><span>English & Hindi titles</span></div></div>
+  <div class="perk"><div class="ic">🔒</div><div><b>Secure payments</b><span>UPI, cards, net banking</span></div></div>
+</div>
+<% if (homeCats.length) { %>
+<section class="sec"><div class="sec-h"><h2>Shop by category</h2></div>
+  <div class="cats"><% homeCats.forEach((c) => { %><a class="cat" href="/category/<%= c.slug %>"><div class="ci"><% if (c.image) { %><img src="/uploads/t_<%= c.image %>" alt="" loading="lazy"><% } else { %><%= c.name.trim()[0] %><% } %></div><%= c.name %></a><% }) %></div></section>
+<% } %>
+<% [['Trending now', trending, '/search?sort=popular'], ['Featured books', featured, '/search?sort=rating']].forEach(([h, list, more]) => { if (list.length) { %>
+<section class="sec"><div class="sec-h"><h2><%= h %></h2><a href="<%= more %>">View all →</a></div><div class="rail"><% list.forEach((b) => { %><%- include('../partials/card', { b }) %><% }) %></div></section>
+<% } }) %>
+<% sections.forEach((s) => { %>
+<section class="sec"><div class="sec-h"><h2><%= s.cat.name %></h2><a href="/category/<%= s.cat.slug %>">View all →</a></div><div class="rail"><% s.items.forEach((b) => { %><%- include('../partials/card', { b }) %><% }) %></div></section>
+<% }) %>
+<% if (fresh.length) { %><section class="sec"><div class="sec-h"><h2>New arrivals</h2><a href="/search?sort=new">View all →</a></div><div class="rail"><% fresh.forEach((b) => { %><%- include('../partials/card', { b }) %><% }) %></div></section><% } %>

@@ -1,0 +1,17 @@
+<div class="pagehead"><h1><%= cfg.title %> <small class="muted">(<%= total %>)</small></h1>
+  <div style="display:flex;gap:10px"><% if (cfg.search) { %><form class="filters" style="margin:0"><input type="search" name="q" value="<%= q %>" placeholder="Search…"><button class="btn ghost">Search</button></form><% } %>
+  <% if (can(cfg.perm + '.edit')) { %><a class="btn" href="/admin/<%= cfg.key %>/new">+ Add <%= cfg.singular.toLowerCase() %></a><% } %></div></div>
+<div class="card np tw"><table><thead><tr><% cfg.columns.forEach((c) => { %><th class="<%= ['num', 'money'].includes(c.type) ? 'right' : '' %>"><%= c.l %></th><% }) %><th class="right">Actions</th></tr></thead><tbody>
+<% rows.forEach((r) => { %><tr>
+  <% cfg.columns.forEach((c) => { const v = r[c.k]; %><td class="<%= ['num', 'money'].includes(c.type) ? 'right' : '' %>"><%
+    if (c.type === 'bool') { %><span class="badge <%= v ? 'ok' : 'gray' %>"><%= v ? 'Yes' : 'No' %></span><% }
+    else if (c.type === 'img') { %><% if (v) { %><img class="thumb" style="width:90px;height:36px" src="/uploads/t_<%= v %>" alt=""><% } else { %>—<% } %><% }
+    else if (c.type === 'money') { %><%= U.money(v) %><% }
+    else if (c.type === 'coupon') { %><b><%= r.type === 'flat' ? U.money(v) : v + '%' %></b><% if (r.type !== 'flat' && r.max_discount > 0) { %> <span class="muted small">(max <%= U.money(r.max_discount) %>)</span><% } %><% }
+    else if (c.type === 'catname') { %><% if (r.parent_name) { %><span class="muted">&nbsp;&nbsp;↳ </span><% } %><b><%= v %></b><% if (r.parent_name) { %> <span class="muted small">in <%= r.parent_name %></span><% } %><% }
+    else if (c.type === 'url') { %><span class="small muted"><%= v || '—' %></span><% }
+    else { %><%= v === null || v === undefined || v === '' ? '—' : v %><% } %></td><% }) %>
+  <td class="right nowrap"><% if (can(cfg.perm + '.edit')) { %><a class="btn ghost sm" href="/admin/<%= cfg.key %>/<%= r.id %>/edit">Edit</a>
+    <form method="post" action="/admin/<%= cfg.key %>/<%= r.id %>/delete" style="display:inline" data-confirm="Delete this <%= cfg.singular.toLowerCase() %>?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn danger sm">Delete</button></form><% } %></td></tr>
+<% }) %><% if (!rows.length) { %><tr><td colspan="<%= cfg.columns.length + 1 %>" class="center muted" style="padding:40px">Nothing here yet.</td></tr><% } %></tbody></table></div>
+<%- include('../partials/apager', { page, pages, base: '/admin/' + cfg.key, q: { q } }) %>

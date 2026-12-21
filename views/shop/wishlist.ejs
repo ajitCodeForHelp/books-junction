@@ -1,0 +1,5 @@
+<div class="acc"><%- include('../partials/accnav') %>
+<div><h2 style="font-size:22px">My wishlist</h2>
+  <% if (!items.length) { %><div class="empty"><h3>Your wishlist is empty</h3><p class="muted">Tap the ♥ on any book to save it here.</p><a class="btn" href="/">Browse books</a></div>
+  <% } else { %><div class="grid"><% items.forEach((b) => { %><div><%- include('../partials/card', { b }) %><form method="post" action="/wishlist/<%= b.id %>" style="text-align:center;margin-top:6px"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-btn small">Remove</button></form></div><% }) %></div><% } %>
+</div></div>

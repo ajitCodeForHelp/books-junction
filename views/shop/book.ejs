@@ -1,0 +1,39 @@
+<nav class="crumbs" aria-label="Breadcrumb"><% crumbs.forEach((c) => { %><% if (c.u) { %><a href="<%= c.u %>"><%= c.n %></a><% } else { %><span><%= c.n %></span><% } %><% }) %></nav>
+<% const off = U.discountPct(b); const gal = [b.image, ...images.map((i) => i.image)].filter(Boolean); %>
+<article class="pdp">
+  <div class="gal"><div class="main"><img id="mainimg" src="<%= gal.length ? '/uploads/' + gal[0] : U.cover(b, false) %>" alt="<%= b.title %> book cover" width="420" height="630"></div>
+    <% if (gal.length > 1) { %><div class="thumbs"><% gal.forEach((g, i) => { %><img src="/uploads/t_<%= g %>" data-full="/uploads/<%= g %>" class="<%= i === 0 ? 'on' : '' %>" alt="View <%= i + 1 %>" loading="lazy"><% }) %></div><% } %></div>
+  <div>
+    <h1><%= b.title %></h1>
+    <div class="by"><% if (b.author_name) { %>by <a href="/author/<%= b.author_slug %>"><%= b.author_name %></a><% } %><% if (b.publisher_name) { %> &nbsp;·&nbsp; <a href="/publisher/<%= b.publisher_slug %>" class="muted"><%= b.publisher_name %></a><% } %></div>
+    <% if (b.rating_count > 0) { %><div class="stars" style="margin-bottom:8px"><%= '★'.repeat(Math.round(b.rating_avg)) %><%= '☆'.repeat(5 - Math.round(b.rating_avg)) %> <a href="#reviews" class="small"><%= b.rating_avg %> · <%= b.rating_count %> review<%= b.rating_count > 1 ? 's' : '' %></a></div><% } %>
+    <div class="big"><%= U.money(b.price) %><% if (b.mrp > b.price) { %><s><%= U.money(b.mrp) %></s><em><%= off %>% off</em><% } %></div>
+    <div class="small muted">Inclusive of all taxes · Delivery charges calculated at cart by weight (<%= U.weightLabel(b.weight_grams) %>)</div>
+    <p style="margin:12px 0"><% if (b.stock <= 0) { %><span class="stock out">Out of stock</span><% } else if (b.stock <= Math.max(b.low_stock_at, 5)) { %><span class="stock low">Only <%= b.stock %> left</span><% } else { %><span class="stock in">In stock</span><% } %></p>
+    <% if (b.stock > 0) { %>
+    <form method="post" action="/cart/add" class="buy" data-ajax-cart><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="bookId" value="<%= b.id %>">
+      <div class="qty"><button type="button" data-q="-1" aria-label="Decrease">−</button><input type="number" name="qty" value="1" min="1" max="<%= Math.min(b.stock, 20) %>" aria-label="Quantity"><button type="button" data-q="1" aria-label="Increase">+</button></div>
+      <button class="btn" type="submit">Add to cart</button><button class="btn red" type="submit" name="buy_now" value="1">Buy now</button>
+      <% if (cust) { %><button class="wish <%= inWishlist ? 'on' : '' %>" type="submit" formaction="/wishlist/<%= b.id %>" title="Wishlist" aria-label="Toggle wishlist"><svg viewBox="0 0 24 24" fill="<%= inWishlist ? 'currentColor' : 'none' %>" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-8-5.200-8-11a4.600 4.600 0 0 1 8-3 4.600 4.600 0 0 1 8 3c0 5.800-8 11-8 11z"/></svg></button><% } %>
+    </form>
+    <% } else { %>
+    <div class="notify" id="notify"><b>🔔 Get notified when it's back</b><p class="small muted" style="margin:4px 0 12px">We'll e-mail you as soon as this book is available again.</p>
+      <% if (notifyDone) { %><div class="flash success" style="margin:0">You're on the list — we'll let you know!</div><% } else { %>
+      <form method="post" action="/notify/<%= b.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>">
+        <% if (!cust) { %><input type="text" name="name" placeholder="Your name" maxlength="80"><input type="email" name="email" placeholder="Your e-mail" required><input type="tel" name="phone" placeholder="Mobile (optional)" maxlength="15"><% } else { %><span class="small" style="align-self:center">We'll notify <b><%= cust.email %></b></span><% } %>
+        <button class="btn gold" type="submit">Notify me</button></form><% } %></div>
+    <% } %>
+    <table class="specs"><tbody>
+      <% [['Author', b.author_name], ['Publisher', b.publisher_name], ['Language', b.language], ['Pages', b.pages], ['Binding', b.binding], ['Edition', b.edition], ['Year', b.publish_year], ['ISBN', b.isbn], ['Dimensions', b.dimensions], ['Weight', U.weightLabel(b.weight_grams)]].forEach(([k, v]) => { if (v) { %><tr><th><%= k %></th><td><%= v %></td></tr><% } }) %>
+    </tbody></table>
+  </div>
+</article>
+<% if (b.description) { %><section class="tabsec"><h2>About this book</h2><div class="desc"><% b.description.split(/\n{1,}/).filter(Boolean).forEach((p) => { %><p><%= p %></p><% }) %></div></section><% } %>
+<section class="tabsec" id="reviews"><h2>Customer reviews</h2>
+  <% if (!reviews.length) { %><p class="muted">No reviews yet<%= cust ? '' : ' — log in to be the first.' %></p><% } %>
+  <% reviews.forEach((r) => { %><div class="rev"><div class="stars"><%= '★'.repeat(r.rating) %><%= '☆'.repeat(5 - r.rating) %></div><b><%= r.title || '' %></b><p style="margin:4px 0"><%= r.body %></p><small class="muted"><%= r.name.split(' ')[0] %> · <%= U.fmtDate(r.created_at) %></small></div><% }) %>
+  <% if (cust && canReview) { %><form method="post" action="/book/<%= b.id %>/review" style="max-width:520px;margin-top:18px"><input type="hidden" name="_csrf" value="<%= csrf %>"><h3 style="font-size:18px">Write a review</h3>
+    <div class="field"><label>Rating</label><select name="rating"><% [5, 4, 3, 2, 1].forEach((n) => { %><option value="<%= n %>"><%= '★'.repeat(n) %> (<%= n %>)</option><% }) %></select></div>
+    <div class="field"><input type="text" name="title" placeholder="Headline" maxlength="100"></div><div class="field"><textarea name="body" placeholder="What did you think?" maxlength="1500"></textarea></div><button class="btn" type="submit">Submit review</button></form><% } %>
+</section>
+<% if (related.length) { %><section class="sec"><div class="sec-h"><h2>You may also like</h2></div><div class="rail"><% related.forEach((r) => { %><%- include('../partials/card', { b: r }) %><% }) %></div></section><% } %>

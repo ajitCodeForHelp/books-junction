@@ -1,0 +1,4 @@
+<div class="auth card center" style="max-width:560px"><div style="font-size:60px">🎉</div><h2>Thank you, <%= cust.name.split(' ')[0] %>!</h2>
+  <p>Your order <b><%= o.order_no %></b> has been placed.</p>
+  <p class="muted"><%= o.payment_method === 'COD' ? 'Please keep ' + U.money(o.total) + ' ready — you pay in cash on delivery.' : 'Payment of ' + U.money(o.total) + ' received.' %> We'll update you as soon as it ships and you can track it from your account.</p>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px"><a class="btn" href="/account/orders/<%= o.order_no %>">View order</a><a class="btn ghost" href="/">Continue shopping</a></div></div>

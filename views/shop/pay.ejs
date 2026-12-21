@@ -1,0 +1,7 @@
+<div class="auth card center"><h2>Complete your payment</h2><p>Order <b><%= o.order_no %></b> · Amount <b><%= U.money(o.total) %></b></p>
+  <p class="muted small">A secure Razorpay window will open. Don't close this page until payment is complete.</p>
+  <button class="btn red block" id="paybtn" data-key="<%= keyId %>" data-rzp="<%= o.rzp_order_id %>" data-amount="<%= Math.round(o.total * 100) %>" data-no="<%= o.order_no %>" data-name="<%= S.store_name %>" data-cname="<%= cust.name %>" data-cemail="<%= cust.email %>" data-cphone="<%= cust.phone || '' %>">Pay <%= U.money(o.total) %></button>
+  <p id="paymsg" class="small" style="margin-top:12px"></p>
+  <p class="small muted">Unpaid orders are released automatically after 45 minutes. <a href="/account/orders/<%= o.order_no %>">View order</a></p>
+</div>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>

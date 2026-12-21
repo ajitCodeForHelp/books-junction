@@ -1,0 +1,18 @@
+<% const off = U.discountPct(b); %>
+<article class="pc">
+  <a class="im" href="/book/<%= b.slug %>" aria-label="<%= b.title %>"><img src="<%= U.cover(b) %>" alt="<%= b.title %><%= b.author_name ? ' by ' + b.author_name : '' %>" loading="lazy" width="240" height="360"></a>
+  <% if (off >= 5 && b.stock > 0) { %><span class="off"><%= off %>% OFF</span><% } %>
+  <% if (b.is_new && b.stock > 0) { %><span class="new">NEW</span><% } %>
+  <% if (b.stock <= 0) { %><div class="oos"><span>Out of stock</span></div><% } %>
+  <div class="bd">
+    <a class="tt" href="/book/<%= b.slug %>"><%= b.title %></a>
+    <% if (b.author_name) { %><div class="au"><%= b.author_name %></div><% } %>
+    <% if (b.rating_count > 0) { %><div class="stars"><%= '★'.repeat(Math.round(b.rating_avg)) %><%= '☆'.repeat(5 - Math.round(b.rating_avg)) %><i>(<%= b.rating_count %>)</i></div><% } %>
+    <div class="price"><b><%= U.money(b.price) %></b><% if (b.mrp > b.price) { %><s><%= U.money(b.mrp) %></s><% } %></div>
+    <% if (b.stock > 0) { %>
+    <form method="post" action="/cart/add" data-ajax-cart><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="bookId" value="<%= b.id %>"><button class="btn sm block" type="submit">Add to cart</button></form>
+    <% } else { %>
+    <div style="margin-top:auto;padding-top:8px"><a class="btn sm ghost block" href="/book/<%= b.slug %>#notify">🔔 Notify me</a></div>
+    <% } %>
+  </div>
+</article>

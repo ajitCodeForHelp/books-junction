@@ -1,0 +1,17 @@
+<div class="pagehead"><h1>Books <small class="muted">(<%= total %>)</small></h1><% if (can('catalog.edit')) { %><a class="btn" href="/admin/books/new">+ Add book</a><% } %></div>
+<form class="filters"><input type="search" name="q" value="<%= q %>" placeholder="Title, author, SKU, ISBN…" style="min-width:240px">
+  <select name="cat"><option value="">All categories</option><% parents.forEach((c) => { %><option value="<%= c.id %>" <%= cat === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %></select>
+  <select name="stock"><option value="">Any stock</option><option value="low" <%= stock === 'low' ? 'selected' : '' %>>Low stock</option><option value="out" <%= stock === 'out' ? 'selected' : '' %>>Out of stock</option></select>
+  <select name="active"><option value="">Active & hidden</option><option value="1" <%= active === '1' ? 'selected' : '' %>>Active</option><option value="0" <%= active === '0' ? 'selected' : '' %>>Hidden</option></select>
+  <button class="btn ghost">Filter</button> <a href="/admin/books" class="small">Reset</a></form>
+<div class="card np tw"><table><thead><tr><th></th><th>Book</th><th>Category</th><th class="right">Price</th><th>Weight</th><th>Stock</th><th>Status</th><th class="right">Actions</th></tr></thead><tbody>
+<% rows.forEach((b) => { %><tr><td><img class="thumb" src="<%= U.cover(b) %>" alt="" loading="lazy"></td>
+  <td><a href="/admin/books/<%= b.id %>/edit"><b><%= b.title %></b></a><div class="small muted"><%= b.author_name || '—' %> · <%= b.language %><%= b.sku ? ' · ' + b.sku : '' %></div></td>
+  <td><%= b.cat_name || '—' %></td><td class="right"><b><%= U.money(b.price) %></b><% if (b.mrp > b.price) { %><div class="small muted"><s><%= U.money(b.mrp) %></s></div><% } %></td><td><%= U.weightLabel(b.weight_grams) %></td>
+  <td><form method="post" action="/admin/books/<%= b.id %>/stock" style="display:flex;gap:4px;align-items:center"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="number" name="stock" value="<%= b.stock %>" min="0" style="width:72px;<%= b.stock <= 0 ? 'border-color:#f3b6c0;background:#fff5f6' : (b.stock <= b.low_stock_at ? 'border-color:#f0c36d;background:#fffaf0' : '') %>"><% if (can('catalog.edit')) { %><button class="btn ghost sm" title="Save stock">✓</button><% } %></form></td>
+  <td><span class="badge <%= b.is_active ? 'ok' : 'gray' %>"><%= b.is_active ? 'Active' : 'Hidden' %></span><% if (b.is_trending) { %> <span class="badge warn">Trending</span><% } %><% if (b.is_featured) { %> <span class="badge blue">Featured</span><% } %></td>
+  <td class="right nowrap"><a class="btn ghost sm" href="/book/<%= b.slug %>" target="_blank" rel="noopener">View</a> <% if (can('catalog.edit')) { %><a class="btn ghost sm" href="/admin/books/<%= b.id %>/edit">Edit</a>
+    <form method="post" action="/admin/books/<%= b.id %>/toggle" style="display:inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost sm"><%= b.is_active ? 'Hide' : 'Show' %></button></form>
+    <form method="post" action="/admin/books/<%= b.id %>/delete" style="display:inline" data-confirm="Delete “<%= b.title.replace(/"/g, '') %>”?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn danger sm">Delete</button></form><% } %></td></tr>
+<% }) %><% if (!rows.length) { %><tr><td colspan="8" class="center muted" style="padding:40px">No books found.</td></tr><% } %></tbody></table></div>
+<%- include('../partials/apager', { page, pages, base: '/admin/books', q: { q, cat, stock, active } }) %>

@@ -1,0 +1,17 @@
+<div class="acc"><%- include('../partials/accnav') %>
+<div><h2 style="font-size:22px">My addresses</h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
+    <% list.forEach((a) => { %><div class="card flat"><% if (a.is_default) { %><span class="badge ok">Default</span><% } %><p style="margin:8px 0"><b><%= a.name %></b><br><%= a.line1 %><%= a.line2 ? ', ' + a.line2 : '' %><%= a.landmark ? ', ' + a.landmark : '' %><br><%= a.city %>, <%= a.state %> – <%= a.pincode %><br>📞 <%= a.phone %></p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="small" href="/account/addresses?edit=<%= a.id %>#form">Edit</a>
+      <% if (!a.is_default) { %><form method="post" action="/account/addresses/<%= a.id %>/default"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-btn small" style="color:var(--navy)">Make default</button></form><% } %>
+      <form method="post" action="/account/addresses/<%= a.id %>/delete" data-confirm="Delete this address?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-btn small">Delete</button></form></div></div><% }) %></div>
+  <div class="card mt" id="form"><h3 style="font-size:18px"><%= edit.id ? 'Edit address' : 'Add a new address' %></h3>
+    <form method="post" action="/account/addresses"><input type="hidden" name="_csrf" value="<%= csrf %>"><% if (edit.id) { %><input type="hidden" name="id" value="<%= edit.id %>"><% } %>
+      <div class="row2"><div class="field"><label>Full name *</label><input type="text" name="name" value="<%= edit.name || cust.name %>" required></div><div class="field"><label>Mobile *</label><input type="tel" name="phone" value="<%= edit.phone || cust.phone || '' %>" required></div></div>
+      <div class="field"><label>House no., building, street *</label><input type="text" name="line1" value="<%= edit.line1 || '' %>" required></div>
+      <div class="row2"><div class="field"><label>Area / locality</label><input type="text" name="line2" value="<%= edit.line2 || '' %>"></div><div class="field"><label>Landmark</label><input type="text" name="landmark" value="<%= edit.landmark || '' %>"></div></div>
+      <div class="row3"><div class="field"><label>PIN code *</label><input type="text" name="pincode" value="<%= edit.pincode || '' %>" maxlength="6" required></div><div class="field"><label>City *</label><input type="text" name="city" value="<%= edit.city || '' %>" required></div>
+        <div class="field"><label>State *</label><select name="state" required><option value="">Select</option><% U.INDIAN_STATES.forEach((s) => { %><option <%= edit.state === s ? 'selected' : '' %>><%= s %></option><% }) %></select></div></div>
+      <label class="check mb"><input type="checkbox" name="is_default" <%= edit.is_default ? 'checked' : '' %>> Make this my default address</label>
+      <button class="btn" type="submit">Save address</button> <% if (edit.id) { %><a class="btn ghost" href="/account/addresses">Cancel</a><% } %></form></div>
+</div></div>

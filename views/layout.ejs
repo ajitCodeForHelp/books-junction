@@ -1,0 +1,50 @@
+<% const sx = locals.seo || {}; const ttl = sx.title ? (sx.title.includes(S.store_name) ? sx.title : sx.title + ' | ' + S.store_name) : S.store_name; const desc = sx.description || S.meta_description; const img = sx.image || (cfg.siteUrl + '/img/logo.jpg'); %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= ttl %></title>
+<meta name="description" content="<%= desc %>">
+<meta name="theme-color" content="#12255c">
+<% if (sx.noindex) { %><meta name="robots" content="noindex,follow"><% } else { %><link rel="canonical" href="<%= sx.canonical || canonical %>"><% } %>
+<% if (sx.prev) { %><link rel="prev" href="<%= sx.prev %>"><% } %><% if (sx.next) { %><link rel="next" href="<%= sx.next %>"><% } %>
+<meta property="og:site_name" content="<%= S.store_name %>"><meta property="og:title" content="<%= ttl %>"><meta property="og:description" content="<%= desc %>"><meta property="og:image" content="<%= img %>"><meta property="og:type" content="<%= sx.type === 'book' ? 'book' : 'website' %>"><meta property="og:url" content="<%= sx.canonical || canonical %>">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/logo-mark.jpg"><link rel="stylesheet" href="/css/site.css?v=1">
+<% (sx.jsonld || []).forEach((j) => { %><script type="application/ld+json"><%- JSON.stringify(j).replace(/</g, '\\u003c') %></script>
+<% }) %></head>
+<body>
+<% if (S.announcement) { %><div class="topbar"><%= S.announcement %></div><% } %>
+<header class="hdr"><div class="wrap in">
+  <button class="menubtn" id="menubtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="/" aria-label="<%= S.store_name %> home"><img src="/img/logo-mark.jpg" alt="<%= S.store_name %>" width="90" height="50"><span class="wm hide-sm">Books<b>Junction</b></span></a>
+  <div class="search"><form action="/search" method="get" role="search" autocomplete="off"><input type="search" name="q" id="q" value="<%= locals.searchText || '' %>" placeholder="Search books, authors, categories, ISBN…" aria-label="Search"><button type="submit">Search</button></form><div class="suggest" id="suggest"></div></div>
+  <div class="hactions">
+    <a class="hact" href="<%= cust ? '/account' : '/login' %>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span><%= cust ? cust.name.split(' ')[0] : 'Login' %></span></a>
+    <a class="hact" href="/account/wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z"/></svg><span>Wishlist</span></a>
+    <a class="hact" href="/cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 11h10.600l2-8H6.500"/><circle cx="9" cy="19.500" r="1.500"/><circle cx="17" cy="19.500" r="1.500"/></svg><% if (cartCount) { %><b class="n" id="cartN"><%= cartCount %></b><% } else { %><b class="n hide" id="cartN">0</b><% } %><span>Cart</span></a>
+  </div>
+</div></header>
+<nav class="nav" id="nav" aria-label="Categories"><div class="wrap in">
+  <% (menu || []).forEach((c) => { %><div class="it"><a href="/category/<%= c.slug %>"><%= c.name %></a>
+    <% if (c.children.length) { %><div class="drop"><a class="all" href="/category/<%= c.slug %>">All <%= c.name %></a><% c.children.forEach((s) => { %><a href="/category/<%= s.slug %>"><%= s.name %></a><% }) %></div><% } %></div>
+  <% }) %>
+</div></nav>
+<main class="wrap">
+  <% if (flash) { %><div class="flash <%= flash.type %>" role="status"><%= flash.msg %></div><% } %>
+  <%- body %>
+</main>
+<footer class="ftr"><div class="wrap">
+  <div class="g">
+    <div><div class="fl"><img src="/img/logo-mark.jpg" alt="<%= S.store_name %>" loading="lazy"></div><p><%= S.tagline %>. Genuine books, careful packing and delivery across India.</p><% if (S.phone) { %><p>📞 <%= S.phone %><br>✉ <%= S.email %></p><% } %></div>
+    <div><h4>Shop</h4><% (menu || []).slice(0, 6).forEach((c) => { %><a href="/category/<%= c.slug %>"><%= c.name %></a><% }) %></div>
+    <div><h4>Help</h4><a href="/account/orders">My orders</a><a href="/shipping-policy">Shipping & delivery</a><a href="/return-policy">Returns & refunds</a><a href="/contact">Contact us</a></div>
+    <div><h4>Company</h4><a href="/about">About us</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms & conditions</a><% if (S.address) { %><p class="small"><%= S.address %></p><% } %></div>
+  </div>
+  <div class="cp"><span>© <%= new Date().getFullYear() %> <%= S.store_name %>. All rights reserved.</span><span>Cash on Delivery • UPI • Cards • Net banking</span></div>
+</div></footer>
+<% if (S.whatsapp) { %><a class="wa" href="https://wa.me/<%= S.whatsapp.replace(/\D/g, '') %>" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm5.200 14.200c-.2.600-1.300 1.200-1.800 1.200-.5.100-1 .2-3.300-.7-2.800-1.200-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.500-.3.700-.3h.5c.2 0 .4 0 .6.500l.9 2.100c.1.200.1.400 0 .5l-.4.600c-.1.200-.3.300-.1.600.2.300.8 1.300 1.700 2.100 1.200 1 2.100 1.300 2.400 1.500.3.100.4.100.6-.1l.8-1c.2-.3.400-.2.600-.1l2 1c.3.100.5.200.5.300.1.200.1.800-.1 1.400z"/></svg></a><% } %>
+<div class="toast" id="toast" role="status"></div>
+<script src="/js/site.js?v=1" defer></script>
+</body></html>

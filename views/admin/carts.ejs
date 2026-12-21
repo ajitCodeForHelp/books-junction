@@ -1,0 +1,6 @@
+<div class="pagehead"><div><h1>Customer carts</h1><span class="muted">Logged-in customers who added books to their cart but haven't placed the order — <b><%= rows.length %></b> customers · <b><%= U.money(total) %></b> waiting</span></div><a class="btn ghost" href="/admin/carts?export=csv">Export CSV</a></div>
+<div class="card np tw"><table><thead><tr><th>Customer</th><th>Contact</th><th>Books in cart</th><th class="right">Items</th><th class="right">Cart value</th><th>Last activity</th></tr></thead><tbody>
+<% rows.forEach((r) => { %><tr><td><a href="/admin/customers/<%= r.id %>"><b><%= r.name %></b></a></td><td class="small"><%= r.phone || '' %><br><%= r.email %></td>
+<td class="small"><% r.items.forEach((i) => { %><div><%= i.title %> × <%= i.qty %> <% if (i.stock <= 0) { %><span class="badge red">out of stock</span><% } %></div><% }) %></td><td class="right"><%= r.qty %></td><td class="right"><b><%= U.money(r.value) %></b></td><td><%= U.fmtDateTime(r.updated) %></td></tr>
+<% }) %><% if (!rows.length) { %><tr><td colspan="6" class="center muted" style="padding:40px">No pending carts.</td></tr><% } %></tbody></table></div>
+<p class="small muted mt">Guest carts (not logged in) live only in the visitor's browser session and are not listed here.</p>
