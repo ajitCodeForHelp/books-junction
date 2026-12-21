@@ -10,7 +10,19 @@ const mw = require('./src/middleware');
 const KnexStore = require('./src/services/sessionStore');
 const catalog = require('./src/services/catalog');
 
+async function ensureMysqlDatabase() {
+  if (!db.isMysql) return;
+  const c = cfg.db;
+  if (!/^[A-Za-z0-9_]+$/.test(c.name || '')) throw new Error('DB_NAME must contain only letters, numbers and underscores');
+  try {
+    const conn = await require('mysql2/promise').createConnection({ host: c.host, port: c.port, user: c.user, password: c.password, ...(c.allowPublicKey ? { allowPublicKeyRetrieval: true } : {}) });
+    await conn.query(`CREATE DATABASE IF NOT EXISTS \`${c.name}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
+    await conn.end();
+  } catch (e) { console.warn('Could not auto-create database (' + e.message + '). Create it manually if it does not exist.'); }
+}
+
 async function boot() {
+  await ensureMysqlDatabase();
   const created = await require('./src/schema')(db);
   await require('./src/seed').seedBase();
   if (created && process.env.SEED_DEMO === '1') await require('./src/seed').seedDemo();
