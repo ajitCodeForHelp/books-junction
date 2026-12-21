@@ -9,7 +9,7 @@ module.exports = {
   sessionSecret: process.env.SESSION_SECRET || 'dev-only-secret-change-me',
   uploadDir: path.join(root, 'uploads'),
   db: {
-    client: (process.env.DB_CLIENT || 'sqlite').startsWith('mysql') ? 'mysql2' : 'better-sqlite3',
+    client: (process.env.DB_CLIENT || 'sqlite').startsWith('mysql') ? 'mysql2' : 'node:sqlite',
     host: process.env.DB_HOST || '127.0.0.1', port: +process.env.DB_PORT || 3306,
     user: process.env.DB_USER, password: process.env.DB_PASSWORD, name: process.env.DB_NAME,
     file: process.env.DB_FILE || path.join(root, 'data', 'books.db'),

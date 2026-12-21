@@ -1,6 +1,6 @@
 # Books Junction — online book store
 
-Storefront + admin panel. **Node.js 20+ · Express · server-rendered EJS (best for SEO, tiny RAM footprint) · SQL via Knex (MySQL/MariaDB in production, SQLite for local dev).**
+Storefront + admin panel. **Node.js 22.5+ · Express · server-rendered EJS (best for SEO, tiny RAM footprint) · SQL via Knex (MySQL/MariaDB in production, SQLite for local dev).**
 Idle memory is ~80–120 MB, so a 2 vCPU / 4 GB Lightsail instance has plenty of room for the app, MySQL and Nginx.
 
 ## Run locally
@@ -13,7 +13,7 @@ Site: http://localhost:3000 · Admin: http://localhost:3000/admin (`ADMIN_EMAIL`
 Tests: start a fresh demo server on port 3100, then `BASE=http://localhost:3100 node test/smoke.js`.
 
 ## Deploy on Lightsail (Ubuntu 22.04)
-1. `sudo apt install -y nginx mysql-server` · install Node 20 (nodesource) · `sudo npm i -g pm2`
+1. `sudo apt install -y nginx mysql-server` · install Node 22 (nodesource) · `sudo npm i -g pm2`
 2. MySQL: `CREATE DATABASE booksjunction CHARACTER SET utf8mb4; CREATE USER 'booksjunction'@'localhost' IDENTIFIED BY '…'; GRANT ALL ON booksjunction.* TO 'booksjunction'@'localhost';`
 3. Copy the project to `/var/www/books-junction`, `npm ci --omit=dev`, create `.env` (see `.env.example`: `DB_CLIENT=mysql`, strong `SESSION_SECRET`, `SITE_URL=https://yourdomain.com`).
 4. `pm2 start deploy/ecosystem.config.js && pm2 save && pm2 startup`

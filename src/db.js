@@ -7,7 +7,7 @@ const db = knex(mysql ? {
     charset: 'utf8mb4', dateStrings: true, decimalNumbers: true, timezone: 'Z' },
   pool: { min: 1, max: 10 },
 } : {
-  client: 'better-sqlite3',
+  client: require('./sqliteClient'),
   connection: { filename: cfg.file },
   useNullAsDefault: true,
   pool: { min: 1, max: 1 },
