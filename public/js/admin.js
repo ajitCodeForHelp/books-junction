@@ -56,6 +56,11 @@
     function fill() { sub.innerHTML = '<option value="">— None —</option>'; all2.forEach(function (o) { if (o.dataset.parent === cat.value) { var c = o.cloneNode(true); if (c.value === cur) c.selected = true; sub.appendChild(c); } }); }
     cat.onchange = function () { cur = ''; fill(); }; fill();
   }
+  // report filters: preset -> submit with fresh dates; manual date -> "Custom range"
+  var rs = $('#rangesel'); if (rs) {
+    rs.onchange = function () { if (rs.value !== 'custom') { $$('.rdate').forEach(function (i) { i.disabled = true; }); rs.form.submit(); } };
+    $$('.rdate').forEach(function (i) { i.addEventListener('change', function () { rs.value = 'custom'; }); });
+  }
   // image preview
   $$('input[type=file][data-preview]').forEach(function (i) { i.onchange = function () { var p = $(i.dataset.preview); if (p && i.files[0]) { p.src = URL.createObjectURL(i.files[0]); p.classList.remove('hide'); } }; });
 })();

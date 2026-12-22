@@ -1,0 +1,2 @@
+<div class="pagehead"><div><h1>Reports</h1><span class="muted">Choose a report. Each one has date presets (today … financial year), filters, CSV download and print / PDF.</span></div></div>
+<div class="grid3"><% REPORTS.forEach((r) => { %><a class="card" href="/admin/reports/<%= r.key %>" style="display:block;color:inherit"><div style="font-size:30px"><%= r.icon %></div><h2 style="margin:6px 0 4px"><%= r.title %></h2><div class="muted"><%= r.desc %></div></a><% }) %></div>

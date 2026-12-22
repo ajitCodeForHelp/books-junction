@@ -1,0 +1,20 @@
+<% const cell = (c, r) => { const v = r[c.k]; switch (c.t) {
+  case 'money': return v === '' || v == null ? '' : U.money(v);
+  case 'int': return v === '' || v == null ? '' : (+v || 0).toLocaleString('en-IN');
+  case 'dec': return v == null ? '—' : (Math.round(v * 10) / 10).toFixed(1);
+  case 'pct': return (Math.round((+v || 0) * 10) / 10).toFixed(1) + '%';
+  case 'order': return r._id ? `<a href="/admin/orders/${r._id}"><b>${U.esc(v)}</b></a>` : U.esc(v);
+  case 'link': return r._href ? `<a href="${U.esc(r._href)}"><b>${U.esc(v)}</b></a>` : U.esc(v);
+  case 'date': return v ? U.fmtDate(v) : '—';
+  case 'dt': return v && v !== 'Total' ? U.fmtDateTime(v) : U.esc(v);
+  default: return U.esc(v == null || v === '' ? '—' : v); } };
+  const right = (c) => ['money', 'int', 'dec', 'pct'].includes(c.t); %>
+<% if (R.cards && R.cards.length) { %><div class="rcards"><% R.cards.forEach((c) => { %><div class="card stat k <%= c.hi ? 'g' : '' %>"><span class="l"><%= c.l %></span><span class="n" style="font-size:<%= c.t === 'text' ? 18 : 24 %>px"><%= c.t === 'money' ? U.money(c.v) : c.t === 'int' ? (+c.v).toLocaleString('en-IN') : c.t === 'pct' ? (Math.round(c.v * 10) / 10) + '%' : c.v %></span></div><% }) %></div><% } %>
+<% if (R.chart) { const mx = Math.max(1, ...R.chart.values); const step = Math.ceil(R.chart.labels.length / 16); %>
+<div class="card mb"><h2><%= R.chart.title %></h2><div class="bars" style="height:190px"><% R.chart.values.forEach((v, i) => { %><div class="c" title="<%= R.chart.labels[i] %>: <%= R.chart.plain ? v : U.money(v) %>"><span class="v"><%= R.chart.values.length <= 16 ? (R.chart.plain ? v : (v >= 1000 ? Math.round(v / 100) / 10 + 'k' : Math.round(v))) : '' %></span><div class="b" style="height:<%= Math.max(1, v / mx * 100) %>%"></div><small><%= i % step === 0 ? R.chart.labels[i] : '' %></small></div><% }) %></div></div><% } %>
+<% R.tables.forEach((t) => { %><div class="card np tw mb"><div style="padding:14px 16px 0"><h2><%= t.title %></h2></div>
+<table><thead><tr><% t.columns.forEach((c) => { %><th class="<%= right(c) ? 'right' : '' %>"><%= c.l %></th><% }) %></tr></thead><tbody>
+<% t.rows.forEach((r) => { %><tr><% t.columns.forEach((c) => { %><td class="<%= right(c) ? 'right' : '' %>"><%- cell(c, r) %></td><% }) %></tr><% }) %>
+<% if (!t.rows.length) { %><tr><td colspan="<%= t.columns.length %>" class="center muted" style="padding:34px">No data for this selection.</td></tr><% } %></tbody>
+<% if (t.totals && t.rows.length) { %><tfoot><tr style="background:#f1f3fa;font-weight:800"><% t.columns.forEach((c) => { %><td class="<%= right(c) ? 'right' : '' %>"><%- t.totals[c.k] === undefined ? '' : cell(c, t.totals) %></td><% }) %></tr></tfoot><% } %></table></div><% }) %>
+<% if (R.note) { %><p class="small muted"><%= R.note %></p><% } %>

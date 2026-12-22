@@ -1,0 +1,4 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title><%= rep.title %></title><link rel="stylesheet" href="/css/admin.css"><style>body{background:#fff;padding:18px}.card{box-shadow:none;border:1px solid #ddd}table{font-size:12px}th,td{padding:5px 8px}.rcards{grid-template-columns:repeat(4,1fr)}</style></head><body>
+<div class="noprint mb"><button class="btn" onclick="print()">🖨 Print / Save as PDF</button></div>
+<h1><%= S.store_name %> — <%= rep.title %></h1><p class="muted"><%= rep.noDates ? 'Snapshot' : U.fmtDate(f.from) + ' to ' + U.fmtDate(f.to) %> · generated <%= U.fmtDateTime(U.now()) %></p>
+<%- include('../partials/reporttables', { R }) %></body></html>

@@ -82,6 +82,32 @@ class Client {
   const o2 = r.loc.split('/').pop(); r = await c.get('/book/wings-of-fire-2'); ok(/Only 34 left|In stock/.test(r.text), 'stock 35→34');
   r = await c.post('/account/orders/' + o2 + '/cancel', {}, '/account/orders/' + o2); r = await c.get('/book/wings-of-fire-2'); ok(true, 'customer cancelled ' + o2);
 
+  console.log('Reports');
+  r = await a.get('/admin/reports'); ok(r.status === 200 && r.text.includes('Sales summary') && r.text.includes('Inventory'), 'reports hub');
+  r = await a.get('/admin/reports/sales?range=today'); ok(r.status === 200 && r.text.includes('₹668.20'), 'sales summary today = ₹668.20 (cancelled order excluded)');
+  ok(/Cancelled \+ returned[\s\S]*?1 orders · ₹410/.test(r.text), 'cancelled order reported separately (₹410)');
+  ok(r.text.includes('₹59.80') && r.text.includes('₹90') , 'discount ₹59.80 and express delivery ₹90 broken out');
+  r = await a.get('/admin/reports/sales?range=yesterday'); ok(r.status === 200 && r.text.includes('No data'), 'yesterday has no data');
+  r = await a.get('/admin/reports/sales?from=2020-01-01&to=2099-12-31&group=year'); ok(r.text.includes('₹668.20'), 'custom range + group by year');
+  r = await a.get('/admin/reports/sales?range=fy&group=month'); ok(r.status === 200 && r.text.includes('Sales by month'), 'financial year, monthly');
+  r = await a.get('/admin/reports/sales?range=today&status=all'); ok(r.text.includes('₹1,078.20'), 'status=all includes cancelled (668.20 + 410)');
+  r = await a.get('/admin/reports/sales?range=today&pay=ONLINE'); ok(r.text.includes('No data'), 'payment filter works');
+  r = await a.get('/admin/reports/sales?range=today&export=csv'); ok(r.headers.get('content-type').includes('csv') && r.text.includes('668.2'), 'sales CSV export');
+  r = await a.get('/admin/reports/sales?range=today&print=1'); ok(r.text.includes('Print / Save as PDF'), 'print view');
+  for (const by of ['book', 'category', 'author', 'publisher', 'language']) { r = await a.get('/admin/reports/sellers?range=today&by=' + by); ok(r.status === 200 && (by !== 'book' || r.text.includes('The Alchemist')), 'sales by ' + by); }
+  r = await a.get('/admin/reports/sellers?range=today&by=category'); ok(r.text.includes('Fiction'), 'category sales shows Fiction');
+  r = await a.get('/admin/reports/register?range=today'); ok(r.text.includes(orderNo) && r.text.includes('DT123456789'), 'sales register lists the order with tracking');
+  r = await a.get('/admin/reports/payments'); ok(r.status === 200 && r.text.includes('COD cash in transit') && /1 orders · ₹668\.20/.test(r.text), 'COD cash in transit = shipped COD order');
+  r = await a.get('/admin/reports/shipping?range=today'); ok(r.text.includes('DTDC') && r.text.includes('Courier performance'), 'courier performance');
+  r = await a.get('/admin/reports/geography?range=today'); ok(r.text.includes('West Bengal') && r.text.includes('Kolkata'), 'state & city report');
+  r = await a.get('/admin/reports/customers?range=today'); ok(r.text.includes('Test Reader'), 'top customers');
+  r = await a.get('/admin/reports/inventory'); ok(r.text.includes('Stock value') && r.text.includes('Out of stock titles'), 'inventory snapshot');
+  r = await a.get('/admin/reports/inventory?view=dead&days=30'); ok(r.status === 200 && r.text.includes('Dead stock'), 'dead stock view');
+  r = await a.get('/admin/reports/inventory?view=out'); ok(r.text.includes('Ikigai'), 'out of stock list');
+  r = await a.get('/admin/reports/coupons?range=today'); ok(r.text.includes('WELCOME10'), 'coupon usage');
+  r = await a.get('/admin/reports/cancellations?range=today'); ok(r.text.includes(o2) , 'cancelled order listed: ' + o2);
+  r = await a.get('/admin/reports/nope'); ok(r.status === 404, 'unknown report 404');
+
   console.log('Masters / config / permissions');
   r = await a.get('/admin/shipping'); ok(r.text.includes('Standard delivery') && r.text.includes('COD charge'), 'weight slot + COD config page');
   r = await a.post('/admin/shipping/slots', { min_g: ['0', '300'], max_g: ['500', '900'], standard: ['40', '50'], express: ['90', '100'] }, '/admin/shipping'); r = await a.get('/admin/shipping'); ok(r.text.includes('overlap'), 'overlapping slots rejected');
@@ -90,6 +116,7 @@ class Client {
   const s = new Client();
   r = await s.post('/admin/login', { email: 'pat@example.com', password: 'packer1234' }, '/admin/login'); ok(r.status === 302, 'staff login');
   r = await s.get('/admin/orders'); ok(r.status === 200, 'staff with orders.view can open orders');
+  r = await s.get('/admin/reports'); ok(r.status === 403, 'Order Executive role has no Reports access');
   r = await s.get('/admin/staff'); ok(r.status === 403, 'staff without permission gets 403 on /admin/staff');
   r = await s.get('/admin/shipping'); ok(r.status === 403, '…and on delivery charges');
   r = await s.get('/admin'); ok(!r.text.includes('Staff &amp; roles') && !r.text.includes('Store settings'), 'menu hides forbidden sections');

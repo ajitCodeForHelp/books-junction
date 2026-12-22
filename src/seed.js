@@ -16,6 +16,11 @@ async function seedBase() {
       { name: 'Viewer', permissions: JSON.stringify(view), created_at: t, updated_at: t },
     ]);
   }
+  if (!(await db('settings').where({ k: 'migr_reports' }).first())) {   // one-time: existing Manager roles get Reports access
+    const mgr = await db('roles').where({ name: 'Manager' }).first();
+    if (mgr) { const p = JSON.parse(mgr.permissions || '[]'); if (!p.includes('reports.view')) await db('roles').where({ id: mgr.id }).update({ permissions: JSON.stringify([...p, 'reports.view']) }); }
+    await db('settings').insert({ k: 'migr_reports', v: '1' });
+  }
   if (!(await db('staff').first())) {
     const role = await db('roles').where({ name: 'Super Admin' }).first();
     await db('staff').insert({ name: 'Store Owner', email: cfg.admin.email.toLowerCase(), password_hash: bcrypt.hashSync(cfg.admin.password, 10), role_id: role.id, active: true, created_at: t, updated_at: t });

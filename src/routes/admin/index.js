@@ -64,4 +64,5 @@ router.use(require('./masters'));
 router.use(require('./orders'));
 router.use(require('./people'));
 router.use(require('./system'));
+router.use(require('./reports'));
 module.exports = router;

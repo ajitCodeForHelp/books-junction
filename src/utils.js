@@ -30,6 +30,7 @@ exports.MODULES = [
   ['masters', 'Masters (author, publisher, courier)', ['view', 'edit']],
   ['orders', 'Orders & shipping assignment', ['view', 'edit']],
   ['customers', 'Customers', ['view', 'edit']],
+  ['reports', 'Reports', ['view']],
   ['carts', 'Abandoned carts', ['view']],
   ['notify', 'Out-of-stock notify requests', ['view', 'edit']],
   ['shipping', 'Delivery & COD charges', ['view', 'edit']],
