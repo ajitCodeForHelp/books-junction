@@ -69,6 +69,35 @@ async function sales(f) {
     note: 'Counts orders by order date. Cancelled, returned and unpaid-online orders are excluded unless you change “Order status”. Books value = book prices before coupon; Net revenue = what the customer is charged (books − discount + delivery + COD).' };
 }
 
+// For the CA: goods sold vs money received vs money still to collect vs refunds.
+async function accounts(f) {
+  const span = daysBetween(f.from, f.to) + 1;
+  const group = f.group === 'auto' ? (span > 800 ? 'year' : span > 62 ? 'month' : 'day') : f.group;
+  const len = { day: 10, month: 7, year: 4 }[group];
+  const raw = await db('orders as o').whereNot('o.status', 'pending_payment').where('o.created_date', '>=', f.from).where('o.created_date', '<=', f.to).orderBy('o.created_date');
+  const blank = (period) => ({ period, orders: 0, copies: 0, books: 0, discount: 0, charges: 0, invoice: 0, online: 0, cod: 0, pending: 0, refund: 0, returned: 0 });
+  const map = new Map(); const T = blank('Total');
+  for (const o of raw) {
+    const k = o.created_date.slice(0, len); const m = map.get(k) || blank(k); map.set(k, m);
+    const add = (key, v) => { m[key] += v; T[key] += v; };
+    if (o.status === 'cancelled') { if (['PAID', 'REFUND_DUE', 'REFUNDED'].includes(o.payment_status) && o.payment_method === 'ONLINE') add('refund', N(o.total)); continue; }
+    if (o.status === 'returned') { add('returned', N(o.total)); continue; }
+    add('orders', 1); add('copies', N(o.item_count)); add('books', N(o.subtotal)); add('discount', N(o.discount)); add('charges', N(o.shipping_charge) + N(o.cod_charge)); add('invoice', N(o.total));
+    if (o.payment_status === 'PAID') add(o.payment_method === 'ONLINE' ? 'online' : 'cod', N(o.total)); else add('pending', N(o.total));
+  }
+  const rows = [...map.values()].map((m) => ({ ...m, received: m.online + m.cod })); T.received = T.online + T.cod;
+  const cats = await scope(db('order_items as i').join('orders as o', 'o.id', 'i.order_id').leftJoin('books as b', 'b.id', 'i.book_id').leftJoin('categories as c', 'c.id', 'b.category_id'), { ...f, status: 'valid', pay: '', delivery: '', state: '' })
+    .select(db.raw("coalesce(c.name,'(none)') as name"), db.raw('sum(i.qty) as qty'), db.raw('sum(i.qty * i.price) as value')).groupBy('c.id', 'c.name').orderBy('value', 'desc');
+  const crow = cats.map((c) => ({ name: c.name, qty: N(c.qty), value: N(c.value) }));
+  return { cards: [{ l: 'Total sold — invoice value (excl. cancelled/returned)', v: T.invoice, t: 'money', hi: true }, { l: 'Books (copies) sold', v: T.copies, t: 'int' }, { l: 'Payment received', v: T.received, t: 'money', hi: true },
+      { l: '   of which online (UPI/cards)', v: T.online, t: 'money' }, { l: '   of which COD collected (delivered)', v: T.cod, t: 'money' }, { l: 'Still to collect (COD not yet delivered / unpaid)', v: T.pending, t: 'money' },
+      { l: 'Online refunds (cancelled after payment)', v: T.refund, t: 'money' }, { l: 'Returned orders value', v: T.returned, t: 'money' }],
+    chart: rows.length > 1 ? { title: `Invoice value by ${group}`, labels: rows.map((r) => r.period), values: rows.map((r) => r.invoice) } : null,
+    tables: [{ title: `Sold vs received — by ${group}`, columns: [{ k: 'period', l: group === 'day' ? 'Date' : group === 'month' ? 'Month' : 'Year' }, { k: 'orders', l: 'Orders', t: 'int' }, { k: 'copies', l: 'Copies', t: 'int' }, { k: 'books', l: 'Books value', t: 'money' }, { k: 'discount', l: 'Discount', t: 'money' }, { k: 'charges', l: 'Delivery + COD charges', t: 'money' }, { k: 'invoice', l: 'Total sold', t: 'money' }, { k: 'online', l: 'Online received', t: 'money' }, { k: 'cod', l: 'COD collected', t: 'money' }, { k: 'pending', l: 'To collect', t: 'money' }, { k: 'refund', l: 'Refunds', t: 'money' }, { k: 'returned', l: 'Returned', t: 'money' }], rows, totals: T },
+      { title: 'Category-wise books sold', columns: [{ k: 'name', l: 'Category' }, { k: 'qty', l: 'Copies sold', t: 'int' }, { k: 'value', l: 'Books value', t: 'money' }], rows: crow, totals: { name: 'Total', qty: crow.reduce((a, r) => a + r.qty, 0), value: crow.reduce((a, r) => a + r.value, 0) } }],
+    note: 'Based on order date. “Total sold” = books − discount + delivery + COD charge. Online payment is counted as received when paid; COD is counted as collected when the order is marked Delivered (until then it is “To collect”). The store does not record GST or purchase cost, so those are not in this report.' };
+}
+
 async function sellers(f) {
   const q = scope(db('order_items as i').join('orders as o', 'o.id', 'i.order_id').leftJoin('books as b', 'b.id', 'i.book_id'), f);
   if (f.cat) q.where('b.category_id', f.cat);
@@ -199,6 +228,7 @@ async function register(f) {
 const ALL = ['pay', 'delivery', 'status', 'state'];
 const REPORTS = [
   { key: 'sales', title: 'Sales summary', icon: '📈', desc: 'Revenue, orders and average order value by day, month or year.', run: sales, filters: [...ALL, 'group'] },
+  { key: 'accounts', title: 'CA / Accounts summary', icon: '🧮', desc: 'Kitna maal bika, kitna payment aaya, kitna abhi collect karna baaki hai — month-wise, for your CA.', run: accounts, filters: ['group'] },
   { key: 'sellers', title: 'Best sellers', icon: '🏆', desc: 'Best-selling books — or switch to category, author, publisher or language.', run: sellers, filters: [...ALL, 'by', 'cat', 'sort'] },
   { key: 'register', title: 'Sales register', icon: '🧾', desc: 'Every order as one line, with totals — for your accountant.', run: register, filters: ALL },
   { key: 'payments', title: 'Payments & COD', icon: '💳', desc: 'COD vs online, cash still to collect, refunds due, delivery-type split.', run: payments, filters: ALL },

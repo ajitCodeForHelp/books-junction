@@ -106,6 +106,11 @@ class Client {
   r = await a.get('/admin/reports/inventory?view=out'); ok(r.text.includes('Ikigai'), 'out of stock list');
   r = await a.get('/admin/reports/coupons?range=today'); ok(r.text.includes('WELCOME10'), 'coupon usage');
   r = await a.get('/admin/reports/cancellations?range=today'); ok(r.text.includes(o2) , 'cancelled order listed: ' + o2);
+  r = await a.get('/admin/reports/accounts?range=today'); ok(r.status === 200 && r.text.includes('Still to collect') && r.text.includes('₹668.20'), 'CA summary: ₹668.20 sold, still to collect (COD not delivered)');
+  ok(!/Payment received<\/span><span class="n"[^>]*>₹668/.test(r.text), 'CA summary: nothing received yet');
+  await a.post('/admin/orders/' + oid + '/status', { status: 'delivered' }, '/admin/orders/' + oid);
+  r = await a.get('/admin/reports/accounts?range=today'); ok(/COD collected[\s\S]*?₹668\.20/.test(r.text) && r.text.includes('Category-wise'), 'CA summary: after delivery COD ₹668.20 counted as collected');
+  r = await a.get('/admin/reports/accounts?range=fy&group=month&export=csv'); ok(r.text.includes('Online received') && r.text.includes('668.2'), 'CA summary CSV');
   r = await a.get('/admin/reports/nope'); ok(r.status === 404, 'unknown report 404');
 
   console.log('Masters / config / permissions');
