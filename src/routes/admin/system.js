@@ -30,7 +30,7 @@ router.get('/settings', can('settings.view'), wrap(async (req, res) => res.page(
 router.post('/settings', can('settings.edit'), wrap(async (req, res) => {
   const keys = ['store_name', 'tagline', 'email', 'phone', 'whatsapp', 'address', 'announcement', 'meta_description', 'order_prefix', 'low_stock_default'];
   const o = {}; keys.forEach((k) => (o[k] = String(req.body[k] ?? '').trim().slice(0, 500)));
-  if (!o.store_name) o.store_name = 'Books Junction';
+  if (!o.store_name) o.store_name = 'BooksVala';
   await settings.set(o); flash(req, 'success', 'Settings saved'); res.redirect('/admin/settings');
 }));
 

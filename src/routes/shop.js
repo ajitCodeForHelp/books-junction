@@ -28,7 +28,7 @@ router.get('/', wrap(async (req, res) => {
   res.page('shop/home', { banners, trending, featured, fresh, homeCats, sections, title: 'Home',
     seo: { title: `${res.locals.S.store_name} — Buy Books Online in India`, description: res.locals.S.meta_description, jsonld: [
       { '@context': 'https://schema.org', '@type': 'WebSite', name: res.locals.S.store_name, url: cfg.siteUrl, potentialAction: { '@type': 'SearchAction', target: `${cfg.siteUrl}/search?q={q}`, 'query-input': 'required name=q' } },
-      { '@context': 'https://schema.org', '@type': 'BookStore', name: res.locals.S.store_name, url: cfg.siteUrl, image: cfg.siteUrl + '/img/logo.jpg', telephone: res.locals.S.phone }] } });
+      { '@context': 'https://schema.org', '@type': 'BookStore', name: res.locals.S.store_name, url: cfg.siteUrl, image: cfg.siteUrl + '/img/logo.png', telephone: res.locals.S.phone }] } });
 }));
 
 // ---------------- Listing pages (category / search / author / publisher) ----------------

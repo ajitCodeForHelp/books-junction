@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title><%= locals.title || 'Admin' %> · <%= S.store_name %> Admin</title><link rel="icon" href="/img/logo-mark.jpg"><link rel="stylesheet" href="/css/admin.css?v=1"></head>
+<title><%= locals.title || 'Admin' %> · <%= S.store_name %> Admin</title><link rel="icon" href="/img/favicon.png"><link rel="stylesheet" href="/css/admin.css?v=1"></head>
 <body><div class="shell">
-<aside class="side" id="side"><div class="logo"><img src="/img/logo-mark.jpg" alt="<%= S.store_name %>"></div>
+<aside class="side" id="side"><div class="logo"><img src="/img/logo-header.png" alt="<%= S.store_name %>"></div>
 <% const NAV = [
  ['', [['dashboard', '/admin', '📊', 'Dashboard', 'dashboard.view']]],
  ['Sales', [['orders', '/admin/orders', '📦', 'Orders', 'orders.view'], ['carts', '/admin/carts', '🛒', 'Customer carts', 'carts.view'], ['customers', '/admin/customers', '👥', 'Customers', 'customers.view'], ['notify', '/admin/notify', '🔔', 'Notify requests', 'notify.view']]],

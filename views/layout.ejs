@@ -1,4 +1,4 @@
-<% const sx = locals.seo || {}; const ttl = sx.title ? (sx.title.includes(S.store_name) ? sx.title : sx.title + ' | ' + S.store_name) : S.store_name; const desc = sx.description || S.meta_description; const img = sx.image || (cfg.siteUrl + '/img/logo.jpg'); %>
+<% const sx = locals.seo || {}; const ttl = sx.title ? (sx.title.includes(S.store_name) ? sx.title : sx.title + ' | ' + S.store_name) : S.store_name; const desc = sx.description || S.meta_description; const img = sx.image || (cfg.siteUrl + '/img/logo.png'); %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,14 +11,14 @@
 <% if (sx.prev) { %><link rel="prev" href="<%= sx.prev %>"><% } %><% if (sx.next) { %><link rel="next" href="<%= sx.next %>"><% } %>
 <meta property="og:site_name" content="<%= S.store_name %>"><meta property="og:title" content="<%= ttl %>"><meta property="og:description" content="<%= desc %>"><meta property="og:image" content="<%= img %>"><meta property="og:type" content="<%= sx.type === 'book' ? 'book' : 'website' %>"><meta property="og:url" content="<%= sx.canonical || canonical %>">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/img/logo-mark.jpg"><link rel="stylesheet" href="/css/site.css?v=1">
+<link rel="icon" type="image/png" href="/img/favicon.png"><link rel="apple-touch-icon" href="/img/logo-mark.png"><link rel="stylesheet" href="/css/site.css?v=3">
 <% (sx.jsonld || []).forEach((j) => { %><script type="application/ld+json"><%- JSON.stringify(j).replace(/</g, '\\u003c') %></script>
 <% }) %></head>
 <body>
 <% if (S.announcement) { %><div class="topbar"><%= S.announcement %></div><% } %>
 <header class="hdr"><div class="wrap in">
   <button class="menubtn" id="menubtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-  <a class="brand" href="/" aria-label="<%= S.store_name %> home"><img src="/img/logo-mark.jpg" alt="<%= S.store_name %>" width="90" height="50"><span class="wm hide-sm">Books<b>Junction</b></span></a>
+  <a class="brand" href="/" aria-label="<%= S.store_name %> home"><img src="/img/logo-header.png" alt="<%= S.store_name %>" width="245" height="58"></a>
   <div class="search"><form action="/search" method="get" role="search" autocomplete="off"><input type="search" name="q" id="q" value="<%= locals.searchText || '' %>" placeholder="Search books, authors, categories, ISBN…" aria-label="Search"><button type="submit">Search</button></form><div class="suggest" id="suggest"></div></div>
   <div class="hactions">
     <a class="hact" href="<%= cust ? '/account' : '/login' %>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span><%= cust ? cust.name.split(' ')[0] : 'Login' %></span></a>
@@ -37,7 +37,7 @@
 </main>
 <footer class="ftr"><div class="wrap">
   <div class="g">
-    <div><div class="fl"><img src="/img/logo-mark.jpg" alt="<%= S.store_name %>" loading="lazy"></div><p><%= S.tagline %>. Genuine books, careful packing and delivery across India.</p><% if (S.phone) { %><p>📞 <%= S.phone %><br>✉ <%= S.email %></p><% } %></div>
+    <div><div class="fl"><img src="/img/logo-header.png" alt="<%= S.store_name %>" loading="lazy"></div><p><%= S.tagline %>. Genuine books, careful packing and delivery across India.</p><% if (S.phone) { %><p>📞 <%= S.phone %><br>✉ <%= S.email %></p><% } %></div>
     <div><h4>Shop</h4><% (menu || []).slice(0, 6).forEach((c) => { %><a href="/category/<%= c.slug %>"><%= c.name %></a><% }) %></div>
     <div><h4>Help</h4><a href="/account/orders">My orders</a><a href="/shipping-policy">Shipping & delivery</a><a href="/return-policy">Returns & refunds</a><a href="/contact">Contact us</a></div>
     <div><h4>Company</h4><a href="/about">About us</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms & conditions</a><% if (S.address) { %><p class="small"><%= S.address %></p><% } %></div>
