@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" width="1040" height="240">
+<g transform="translate(10 10) scale(1)"><rect width="100" height="100" rx="22" fill="#1E3A8A"/><path d="M50 74C40 67 28 65 17 67V29C28 27 40 29 50 36Z" fill="#fff"/><path d="M50 74C60 67 72 65 83 67V29C72 27 60 29 50 36Z" fill="#E8EEFF"/><path d="M60 29V57L66.5 51L73 57V27Z" fill="#F97316"/><path d="M26 40C32 39 38 40 43 43M26 48C32 47 38 48 43 51" stroke="#1E3A8A" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".35"/></g>
+<text x="128" y="68" font-family="Poppins,'Segoe UI',Helvetica,Arial,sans-serif" font-weight="800" font-size="54" letter-spacing="-1"><tspan fill="#1E3A8A">Book</tspan><tspan fill="#F97316">Vala</tspan></text>
+<text x="130" y="97" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-weight="500" font-size="15" letter-spacing="3.2" fill="#64748B">YOUR FRIENDLY BOOKSHOP</text>
+</svg>
