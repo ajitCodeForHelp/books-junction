@@ -70,6 +70,7 @@ async function boot() {
     try { res.locals.menu = (await catalog.tree()).parents; next(); } catch (e) { next(e); }
   });
 
+  if (cfg.chatbot.enabled) app.use('/api/chat', require('./src/routes/chat'));
   app.use('/admin', mw.loadStaff, require('./src/routes/admin'));
   app.use('/', require('./src/routes/shop'));
 

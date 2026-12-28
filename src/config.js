@@ -17,5 +17,6 @@ module.exports = {
   },
   admin: { email: process.env.ADMIN_EMAIL || 'admin@booksjunction.local', password: process.env.ADMIN_PASSWORD || 'ChangeMe@123' },
   smtp: { host: process.env.SMTP_HOST, port: +process.env.SMTP_PORT || 587, user: process.env.SMTP_USER, pass: process.env.SMTP_PASS, from: process.env.MAIL_FROM || 'Books Junction <no-reply@localhost>' },
+  chatbot: { enabled: process.env.CHATBOT_ENABLED === '1', mock: process.env.CHATBOT_MOCK === '1', apiKey: process.env.ANTHROPIC_API_KEY, model: process.env.CHATBOT_MODEL || 'claude-haiku-5-5', maxTokens: +process.env.CHATBOT_MAX_TOKENS || 600, dailyLimit: +process.env.CHATBOT_DAILY_LIMIT || 500, perIpDaily: +process.env.CHATBOT_PER_IP_DAILY || 60 },
   razorpay: { keyId: process.env.RAZORPAY_KEY_ID, keySecret: process.env.RAZORPAY_KEY_SECRET },
 };
