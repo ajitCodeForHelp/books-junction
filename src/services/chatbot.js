@@ -12,12 +12,28 @@ const norm = (s) => String(s || '').trim();
 const last10 = (s) => String(s || '').replace(/\D/g, '').slice(-10);
 const availability = (stock, low) => (stock <= 0 ? 'Out of stock' : stock <= (+low || 5) ? 'Only a few left' : 'In stock');
 
+// ---------------------------------------------------------------- forgiving search
+const JUNK = new Set(('a an the of for in on to and or with me my you your please pleasee pleasse plz pls give gimme show suggest suggestion suggestions recommend list lists available avaible avialable price prices cost rate kitni chahiye hai kya mujhe do have want need looking any some best good book kitab kitabein kitabe').split(' '));
+const stem = (w) => w.replace(/s+$/, '');
+async function looseSearch(text) {
+  const terms = [...new Set(text.toLowerCase().split(/[^a-z0-9\u0900-\u097f]+/).filter(Boolean).map(stem).filter((w) => w.length > 1 && !JUNK.has(w)))].slice(0, 6);
+  if (!terms.length) return [];
+  const score = new Map();
+  for (const t of terms) {
+    const { items } = await catalog.list({ text: t }, {}, 1, 40);
+    items.forEach((b) => { const e = score.get(b.id) || { b, n: 0 }; e.n++; score.set(b.id, e); });
+  }
+  const need = Math.max(1, Math.ceil(terms.length / 2));
+  return [...score.values()].filter((e) => e.n >= need).sort((a, b) => b.n - a.n).map((e) => e.b);
+}
+
 // ---------------------------------------------------------------- tools (fixed fields only)
 async function searchBooks({ query, language, max_price, in_stock_only } = {}) {
   const text = norm(query).slice(0, 120);
   if (!text) return { results: [], note: 'Empty query' };
   const S = await settings.all();
-  const { items, total } = await catalog.list({ text }, {}, 1, 30);
+  let { items, total } = await catalog.list({ text }, {}, 1, 30);
+  if (!items.length) { items = await looseSearch(text); total = items.length; } // typos / filler words: rank by how many words match
   let rows = items;
   if (language) rows = rows.filter((b) => String(b.language || '').toLowerCase().startsWith(String(language).toLowerCase().slice(0, 3)));
   if (+max_price > 0) rows = rows.filter((b) => +b.price <= +max_price);
@@ -116,7 +132,7 @@ async function runModel(messages, client = null) {
 }
 
 // ---------------------------------------------------------------- mock mode (no API key; simple rules)
-const STOP = /\b(do you have|have you got|is there|are there|show me|i want|i need|looking for|please|available|available\?|book|books|kitab|kitabein|chahiye|hai|kya|mujhe|ki|ka|ke|the|a|an|for|of|me|any)\b/gi;
+const STOP = /\b(do you have|have you got|is there|are there|show me|i want|i need|looking for)\b/gi;
 async function runMock(messages) {
   const msg = norm(messages[messages.length - 1].content);
   const no = (msg.match(/\b[A-Z]{2,6}-\d{3,}\b/i) || [])[0]; const ph = (msg.match(/\b\d{10,13}\b/) || [])[0];
